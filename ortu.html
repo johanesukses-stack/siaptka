@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kesiapan TKA — Halaman Orang Tua | MI Husnayain</title>
+<style>
+  :root{--ink:#1c2733;--mut:#5b6b7a;--line:#d8e0e8;--bg:#f4f7fa;--card:#fff;--ok:#1e7d46;--okbg:#e3f3e9;--wa:#9a6a00;--wabg:#fdf3d8;--bad:#b3362b;--badbg:#fbe7e4;--na:#66727e;--nabg:#eceff3;--acc:#14532d}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--acc);color:#fff;padding:16px}
+  header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  main{max-width:680px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+  button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:15px;cursor:pointer;width:100%;margin-top:14px}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);width:auto;padding:9px 14px;font-size:13px;margin-top:0}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+  .mut{color:var(--mut);font-size:13px}
+  .bd{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .bd.g{background:var(--okbg);color:var(--ok)}.bd.y{background:var(--wabg);color:var(--wa)}.bd.r{background:var(--badbg);color:var(--bad)}.bd.n{background:var(--nabg);color:var(--na)}
+  .bar{height:10px;background:#e8edf2;border-radius:6px;overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%}
+  .bar i.g{background:var(--ok)}.bar i.y{background:#d9a400}.bar i.r{background:var(--bad)}.bar i.n{background:var(--na)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .pct{font-size:26px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:12px}
+  ul{margin:6px 0 0;padding-left:20px}li{margin:2px 0}
+  h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:14px 0 2px}
+  .arahan{background:#f7faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+  footer{max-width:680px;margin:0 auto;padding:0 14px 24px}
+  @media print{header{background:#fff;color:#000;border-bottom:2px solid #000}.noprint{display:none!important}body{background:#fff}.card{border:0;padding:8px 0}}
+</style>
+</head>
+<body>
+<header><h1>MI Husnayain Sleman</h1><p>Kesiapan TKA Kelas 6 — Halaman Orang Tua</p></header>
+<main>
+  <div class="card" id="loginCard">
+    <h2>Masuk</h2>
+    <p class="mut">Masukkan NISN ananda dan kata sandi dari wali kelas.</p>
+    <label for="nisn">NISN</label><input id="nisn" inputmode="numeric" autocomplete="username" placeholder="mis. 0143010499">
+    <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">
+    <button id="btnMasuk">Masuk</button>
+    <div class="err" id="err"></div>
+  </div>
+  <div id="profil" hidden>
+    <div class="card">
+      <div class="row"><div><h2 id="pNama"></h2><div class="mut" id="pKelas"></div></div>
+      <div class="noprint"><button class="ghost" id="btnCetak">Cetak</button> <button class="ghost" id="btnKeluar">Keluar</button></div></div>
+      <p class="mut" id="pTgl" style="margin:6px 0 0"></p>
+    </div>
+    <div id="pMapel"></div>
+    <div class="card"><p class="mut" style="margin:0">Catatan: nilai antar-tryout bisa berbeda karena tingkat kesulitan soal berbeda, jadi naik/turun nilai belum tentu berarti kemampuan berubah. Persentase kesiapan dihitung dari seluruh tryout yang sudah dikerjakan ananda. Halaman ini hanya menampilkan data ananda sendiri. Bila ada yang ingin ditanyakan, silakan hubungi wali kelas.</p></div>
+  </div>
+</main>
+<footer class="mut">MI Husnayain Sleman — halaman ini hanya untuk orang tua/wali siswa Kelas 6.</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAypE_I80M7PR1BdBsL6Hroc8crjx0HG6Y",authDomain:"pantau-tka.firebaseapp.com",projectId:"pantau-tka",storageBucket:"pantau-tka.firebasestorage.app",messagingSenderId:"295241493663",appId:"1:295241493663:web:f64e9a0126e207c38646aa"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KELAS_BD={"Siap":"g","Hampir siap":"y","Perlu pendampingan intensif":"r","Belum ada data":"n"};
+const ARAHAN={"Siap":"Ananda sudah siap pada mata pelajaran ini. Pertahankan dengan latihan rutin dan soal-soal yang lebih menantang.",
+"Hampir siap":"Ananda hampir siap. Fokuskan latihan di rumah pada materi di atas, sedikit demi sedikit setiap hari, lalu bahas bersama bila ada yang belum dipahami.",
+"Perlu pendampingan intensif":"Ananda masih memerlukan pendampingan pada mata pelajaran ini. Dampingi ananda mempelajari konsep dasarnya di rumah dengan contoh yang sederhana, dan jangan ragu bertanya kepada guru.",
+"Belum ada data":"Belum ada data tryout untuk mata pelajaran ini."};
+function tglID(s){if(!s)return"";const b=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],p=s.split("-");return p.length==3?`${+p[2]} ${b[+p[1]-1]} ${p[0]}`:s}
+function render(d){
+  $("pNama").textContent=d.nama;$("pKelas").textContent="Kelas "+(d.kelas||"-");
+  $("pTgl").textContent="Data per "+tglID(d.tgl);
+  const urut=["MTK","BIN","IPAS"];
+  $("pMapel").innerHTML=urut.filter(mp=>d.mapel&&d.mapel[mp]).map(mp=>{const m=d.mapel[mp],k=KELAS_BD[m.kesiapan]||"n";
+    const tes=(m.tes||[]).map(t=>`<tr><td>${esc(t.nama)}</td><td>${tglID(t.tgl)}</td><td>${t.nilai}</td></tr>`).join("");
+    const perlu=(m.perlu||[]).length?`<ul>${m.perlu.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mut" style="margin:4px 0 0">Tidak ada materi yang tertinggal — pertahankan.</p>`;
+    const kuat=(m.kuat||[]).length?`<h3>Materi yang sudah kuat</h3><ul>${m.kuat.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+    return `<div class="card"><div class="row"><h2>${esc(m.label)}</h2><span class="bd ${k}">${esc(m.kesiapan)}</span></div>
+    <div class="row" style="margin-top:6px"><span class="pct">${m.pct==null?"–":m.pct+"%"}</span><span class="mut">Rata-rata kelas: ${m.rataKelas==null?"–":m.rataKelas+"%"}</span></div>
+    <div class="bar"><i class="${k}" style="width:${m.pct==null?0:m.pct}%"></i></div>
+    ${tes?`<h3>Riwayat nilai tryout</h3><table><thead><tr><th>Tryout</th><th>Tanggal</th><th>Nilai</th></tr></thead><tbody>${tes}</tbody></table>`:""}
+    <h3>Materi yang perlu dipelajari di rumah</h3>${perlu}${kuat}
+    <div class="arahan">${esc(ARAHAN[m.kesiapan]||"")}</div></div>`}).join("");
+  $("loginCard").hidden=true;$("profil").hidden=false;
+}
+$("btnMasuk").onclick=async()=>{const nisn=$("nisn").value.trim(),pw=$("pw").value;$("err").textContent="";
+  if(!nisn||!pw){$("err").textContent="Isi NISN dan kata sandi dulu.";return}
+  $("btnMasuk").disabled=true;$("btnMasuk").textContent="Memeriksa...";
+  try{await signInWithEmailAndPassword(auth,nisn+"@ortu.siaptka",pw)}
+  catch(e){$("err").textContent=e.code=="auth/too-many-requests"?"Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.":"NISN atau kata sandi salah. Periksa lagi, atau tanyakan kepada wali kelas."}
+  $("btnMasuk").disabled=false;$("btnMasuk").textContent="Masuk"};
+$("btnKeluar").onclick=()=>signOut(auth);
+$("btnCetak").onclick=()=>window.print();
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("profil").hidden=true;$("loginCard").hidden=false;return}
+  const nisn=(u.email||"").split("@")[0];
+  try{const s=await getDoc(doc(db,"ortu",nisn));
+    if(s.exists())render(s.data());
+    else{$("err").textContent="Data ananda belum diterbitkan. Silakan hubungi wali kelas.";await signOut(auth)}}
+  catch(e){$("err").textContent="Data belum bisa dimuat. Coba lagi sebentar lagi, atau hubungi wali kelas.";await signOut(auth)}
+});
+</script>
+</body>
+</html>

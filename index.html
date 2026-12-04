@@ -138,6 +138,7 @@ button.card{cursor:pointer}button.card.on{border-color:var(--pr);box-shadow:0 0 
 <div class="ng">Lainnya</div>
 <a data-v="atur">Pengaturan</a>
 <a data-v="akses" id="nAkses" hidden>Akses Guru</a>
+<a data-v="ortu" id="nOrtu" hidden>Orang Tua</a>
 <div id="usrBox"><div id="usr" class="sub" style="margin:14px 6px 0;font-size:12px"></div><button id="bOut" style="margin:6px 6px 0;font-size:12px" hidden>Keluar</button></div>
 <div class="small muted" style="margin:12px 6px 0;opacity:.8">Versi 5 Nov 2026</div>
 </nav>
@@ -195,6 +196,10 @@ button.card{cursor:pointer}button.card.on{border-color:var(--pr);box-shadow:0 0 
 <label class="ck"><input type="checkbox" class="aM" value="MTK"> TKA Matematika</label><label class="ck"><input type="checkbox" class="aM" value="BIN"> TKA Bahasa Indonesia</label><label class="ck"><input type="checkbox" class="aM" value="IPAS"> TKAD IPAS</label>
 <label class="ck"><input type="checkbox" id="aAdm"> Admin (semua mapel, siswa, pengaturan, akses)</label><div class="bar" style="margin:10px 0 0"><button class="p" id="aSimpan">Simpan akses</button></div></div>
 <div class="wrap"><table><thead><tr><th>Email</th><th>Akses</th><th></th></tr></thead><tbody id="aTb"></tbody></table></div></section>
+<section id="v-ortu" hidden><h2>Orang Tua</h2><p class="sub">Halaman khusus orang tua: <a href="ortu.html" target="_blank" rel="noopener">ortu.html</a> — orang tua masuk dengan NISN anak + kata sandi yang diatur wali kelas, dan hanya bisa melihat profil kesiapan anaknya sendiri (tanpa kode indikator dan tanpa data anak lain).</p>
+<div class="box" style="max-width:640px"><b>1. Terbitkan ringkasan orang tua</b><p class="sub" style="margin:4px 0 8px">Membuat/memperbarui ringkasan kesiapan tiap siswa untuk halaman orang tua dari data tes saat ini. Jalankan setiap ada data tryout baru.</p><div class="bar" style="margin:0"><button class="p" id="oTerbit">Terbitkan ringkasan orang tua</button></div><p class="sub" id="oMsg" style="margin:8px 0 0"></p></div>
+<div class="box" style="max-width:760px;margin-top:12px"><b>2. Akun orang tua (kata sandi per anak)</b><p class="sub" style="margin:4px 0 8px">Isi kata sandi untuk anak itu (minimal 6 karakter), lalu klik "Buat akun". Kata sandi tidak disimpan di aplikasi — catat dan sampaikan ke orang tua lewat wali kelas. Bila kata sandi lupa: hapus akunnya di Firebase Console (Authentication), lalu buat lagi di sini.</p>
+<div class="wrap"><table><thead><tr><th>Siswa</th><th>Kelas</th><th>NISN</th><th>Kata sandi</th><th></th></tr></thead><tbody id="oTb"></tbody></table></div></div></section>
 </main>
 <dialog id="dlg"><form method="dialog" id="frm" onsubmit="return false">
 <h3 id="dJudul" style="margin:0">Indikator</h3>
@@ -589,7 +594,7 @@ function norm(){D.siswa=D.siswa||[];D.tes=D.tes||[];D.hasil=D.hasil||{};D.cfg=Ob
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const byKode=(a,b)=>a.kode.localeCompare(b.kode,"id",{numeric:true}),byNama=(a,b)=>(a.kelas||"").localeCompare(b.kelas||"")||((a.absen||9999)-(b.absen||9999))||a.nama.localeCompare(b.nama);
 const ind=mp=>D.indikator.filter(i=>i.aktif&&i.mapel==mp).sort(byKode);
-function go(v){cur=v;PC=null;CH.clear();document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!="v-"+v);document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));({beranda:rBeranda,kisi:render,siswa:rSiswa,tes:rTes,hasil:rHasil,dasbor:rDasbor,profil:rProfil,atur:rAtur,akses:rAkses})[v]()}
+function go(v){cur=v;PC=null;CH.clear();document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!="v-"+v);document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));({beranda:rBeranda,kisi:render,siswa:rSiswa,tes:rTes,hasil:rHasil,dasbor:rDasbor,profil:rProfil,atur:rAtur,akses:rAkses,ortu:rOrtu})[v]()}
 document.querySelector("nav").onclick=e=>{const a=e.target.closest("a[data-v]");if(a){go(a.dataset.v);window.scrollTo(0,0)}};
 document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.closest("#imp")){if(b.dataset.mp)$("dMapel").value=b.dataset.mp;go(b.dataset.go);window.scrollTo(0,0)}});
 const kelasList=()=>[...new Set(D.siswa.map(s=>s.kelas||"-"))].sort();
@@ -1024,11 +1029,28 @@ function rAkses(){$("aTb").innerHTML=GURU.map(g=>`<tr><td>${esc(g.email)}</td><t
 $("aSimpan").onclick=async()=>{const e=$("aEmail").value.trim().toLowerCase();if(!/^\S+@\S+$/.test(e))return alert("Email tidak valid.");await cloud.save(e,{admin:$("aAdm").checked,mapel:[...document.querySelectorAll(".aM:checked")].map(x=>x.value)});$("aEmail").value=""};
 $("aTb").onclick=e=>{const x=e.target.dataset.x;if(x&&confirm("Hapus akses "+x+"?"))cloud.del(x)};
 
+/* ===================== Orang Tua ===================== */
+function ringkasOrtu(s){const P=prof(s.id),out={nama:s.nama,kelas:s.kelas||"",nisn:String(s.nisn),tgl:hariIni(),mapel:{}};
+ for(const mp of MPK){const R=P[mp],rk=avg(D.siswa.filter(x=>x.kelas==s.kelas).map(x=>prof(x.id)[mp].p)),dedup=a=>[...new Set(a)];
+  const perlu=dedup(R.I.filter(x=>x.p!=null&&stat(x.p)[0]!="Menguasai").sort((a,b)=>a.p-b.p).map(x=>x.i.materi)).slice(0,5);
+  const kuat=dedup(R.I.filter(x=>x.p!=null&&stat(x.p)[0]=="Menguasai").sort((a,b)=>b.p-a.p).map(x=>x.i.materi)).slice(0,3);
+  out.mapel[mp]={label:MP[mp].replace(/^(TKA|TKAD) /,""),pct:R.p==null?null:Math.round(R.p),kesiapan:kes(R.p)[0],rataKelas:rk==null?null:Math.round(rk),tes:R.nil.map(x=>({nama:x.t.nama,tgl:x.t.tanggal||"",nilai:Math.round(x.v)})),perlu,kuat}}
+ return out}
+function rOrtu(){const list=[...D.siswa].sort((a,b)=>(a.kelas||"").localeCompare(b.kelas||"")||a.nama.localeCompare(b.nama));
+ $("oTb").innerHTML=list.map(s=>{const ada=s.nisn&&String(s.nisn).length>=5;return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas||"-")}</td><td>${ada?esc(s.nisn):'<span class="bd r">belum ada</span>'}</td><td>${ada?`<input type="password" id="oPw-${esc(s.id)}" placeholder="min. 6 karakter" style="min-width:140px">`:""}</td><td>${ada?`<button class="s" data-oakun="${esc(s.id)}">Buat akun</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="5" class="empty">Belum ada siswa.</td></tr>`}
+$("oTerbit").onclick=async()=>{const list=D.siswa.filter(s=>s.nisn&&String(s.nisn).length>=5),tanpa=D.siswa.length-list.length;
+ $("oMsg").textContent="Menerbitkan...";const r=await cloud.terbitOrtu(list.map(ringkasOrtu));
+ $("oMsg").textContent=`Terbit ${r.ok} dari ${list.length} siswa.`+(tanpa?` ${tanpa} siswa dilewati (belum ada NISN).`:"")+(r.gagal.length?" Gagal: "+r.gagal.join(", "):"")};
+$("oTb").onclick=async e=>{const b=e.target.closest("[data-oakun]");if(!b)return;const s=D.siswa.find(x=>x.id==b.dataset.oakun);if(!s)return;
+ const pw=$("oPw-"+s.id).value;if(pw.length<6)return alert("Kata sandi minimal 6 karakter.");
+ b.disabled=true;b.textContent="Membuat...";const r=await cloud.buatAkun(String(s.nisn),pw);
+ if(r.ok){b.textContent="Akun dibuat \u2713";$("oPw-"+s.id).value=""}else{b.disabled=false;b.textContent="Buat akun";alert(r.msg)}};
+
 go("beranda");
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,collection,onSnapshot,setDoc,deleteDoc,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const ADMIN_EMAIL="johanesukses@gmail.com";
 const app=initializeApp({apiKey:"AIzaSyAypE_I80M7PR1BdBsL6Hroc8crjx0HG6Y",authDomain:"pantau-tka.firebaseapp.com",projectId:"pantau-tka",storageBucket:"pantau-tka.firebasestorage.app",messagingSenderId:"295241493663",appId:"1:295241493663:web:f64e9a0126e207c38646aa"});
@@ -1064,16 +1086,21 @@ syncFn=()=>{clearTimeout(timer);timer=setTimeout(flush,900)};
 const watch=col=>unsubs.push(onSnapshot(collection(db,col),s=>{s.docChanges().forEach(c=>{const k=col+"/"+c.doc.id;if(c.type=="removed")delete RAW[k];else RAW[k]=c.doc.data()});
  if(timer){pend=true;return}rebuild();if(!s.metadata.hasPendingWrites)redraw()},e=>alert("Gagal memuat "+col+": "+e.code)));
 cloud.save=(e,o)=>setDoc(doc(db,"guru",e),o).catch(x=>alert("Gagal: "+x.code));cloud.del=e=>deleteDoc(doc(db,"guru",e)).catch(x=>alert("Gagal: "+x.code));
+cloud.terbitOrtu=async list=>{let ok=0;const gagal=[];for(const o of list){try{await setDoc(doc(db,"ortu",o.nisn),o);ok++}catch(e){gagal.push(o.nama+" ("+(e.code||"gagal")+")")}}return{ok,gagal}};
+const ORTU_CFG={apiKey:"AIzaSyAypE_I80M7PR1BdBsL6Hroc8crjx0HG6Y",authDomain:"pantau-tka.firebaseapp.com",projectId:"pantau-tka",storageBucket:"pantau-tka.firebasestorage.app",messagingSenderId:"295241493663",appId:"1:295241493663:web:f64e9a0126e207c38646aa"};let ortuAuth=null;
+cloud.buatAkun=async(nisn,pw)=>{try{if(!ortuAuth)ortuAuth=getAuth(initializeApp(ORTU_CFG,"ortuApp"));
+  await createUserWithEmailAndPassword(ortuAuth,nisn.trim()+"@ortu.siaptka",pw);await signOut(ortuAuth);return{ok:true}}
+ catch(e){return{ok:false,msg:e.code=="auth/email-already-in-use"?"Akun untuk NISN ini sudah ada. Bila kata sandi lupa, hapus akunnya di Firebase Console (Authentication) lalu buat lagi di sini.":e.code=="auth/operation-not-allowed"?"Masuk dengan email/kata sandi belum diaktifkan di Firebase Console (Authentication > Sign-in method).":"Gagal: "+e.code}}};
 $("lgBtn").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{$("lgMsg").textContent="Gagal masuk: "+e.code});
 $("bOut").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
  unsubs.forEach(f=>f());unsubs=[];RAW={};role=null;window.ROLE=null;
- if(!u){rebuild();$("login").hidden=false;$("bOut").hidden=true;$("nAkses").hidden=true;$("usr").innerHTML="";return}
+ if(!u){rebuild();$("login").hidden=false;$("bOut").hidden=true;$("nAkses").hidden=true;$("nOrtu").hidden=true;$("usr").innerHTML="";return}
  const em=u.email.toLowerCase();role={admin:em==ADMIN_EMAIL.toLowerCase(),mapel:[]};
  try{const s=await getDoc(doc(db,"guru",em));if(s.exists()){const d=s.data();role.admin=role.admin||!!d.admin;role.mapel=d.mapel||[]}}catch(e){}
  if(!role.admin&&!role.mapel.length){$("lgMsg").textContent="Akun "+em+" belum terdaftar. Minta admin menambahkan emailnya di menu Akses Guru.";await signOut(auth);return}
  window.ROLE=role;
- $("login").hidden=true;$("lgMsg").textContent="";$("bOut").hidden=false;$("nAkses").hidden=!role.admin;
+ $("login").hidden=true;$("lgMsg").textContent="";$("bOut").hidden=false;$("nAkses").hidden=!role.admin;$("nOrtu").hidden=!role.admin;
  $("usr").innerHTML=`${esc(em)}<br><b>${role.admin?"Admin":"Guru: "+role.mapel.join(", ")}</b><br><span id="st"></span>`;
  ["data","tes","hasil"].forEach(watch);
  if(role.admin)unsubs.push(onSnapshot(collection(db,"guru"),s=>{GURU=s.docs.map(d=>({email:d.id,...d.data()}));if(cur=="akses")rAkses()}));
