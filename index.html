@@ -783,8 +783,9 @@ function simpanED(){
  const ok=sel.filter(P=>{if(bisa(P.mp))return true;lewat.push(`${P.nama}: dilewati, akunmu tidak punya izin mengubah ${MP[P.mp]}.`);return false});
  if(!ok.length)return alert(lewat.join("\n"));
  const kos=ok.reduce((a,P)=>a+P.items.filter(b=>!b.m.kode).length,0),cek=ok.reduce((a,P)=>a+P.items.filter(b=>b.m.st=="cek").length,0);
- if(kos&&!confirm(`${kos} nomor belum terhubung ke indikator, sehingga belum ikut dihitung dalam kesiapan per indikator (nilai tes tetap dihitung). Tetap simpan?`))return;
- if(!kos&&cek&&!confirm(`${cek} nomor masih berstatus "Cek" (tebakan aplikasi). Simpan dengan tebakan itu? Bisa diperbaiki kapan saja lewat "Periksa / ubah".`))return;
+ const perlu=kos?`${kos} nomor belum terhubung ke indikator (nilai tes tetap dihitung)`:(!kos&&cek?`${cek} nomor masih berstatus "Cek" (tebakan aplikasi)`:"");
+ if(perlu&&!simpanED._yakin){simpanED._yakin=1;const b=document.querySelector('[data-a="simpan"]');if(b){b.dataset.asli=b.textContent;b.textContent=perlu+" — klik lagi untuk tetap simpan";setTimeout(()=>{simpanED._yakin=0;const b2=document.querySelector('[data-a="simpan"]');if(b2&&b2.dataset.asli){b2.textContent=b2.dataset.asli;delete b2.dataset.asli}},8000)}return}
+ simpanED._yakin=0;
  const done=[];
  for(const P of ok){
   const N=Math.max(...P.items.map(b=>b.no)),B=Array(N).fill(""),M=Array(N).fill(""),TP=Array(N).fill(""),HS=Array(N).fill("");
