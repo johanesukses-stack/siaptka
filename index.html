@@ -352,6 +352,20 @@ Un.bacaHasil=(wb,paket)=>{
   M.forEach(o=>Object.keys(o.j).forEach(k=>{if(+k>n)n=+k}));
   const rows=[...M.values()].map(o=>({nama:o.nama,kelas:o.kelas,nisn:o.nisn,v:Array.from({length:n},(_,i)=>Un.sel(o.j[i+1])).join("")}));
   if(rows.length||pakets.length)return{src:"hasil",sheet:sn,n,rows,pakets,tgl:t0}}
+ for(const sn of nms){
+  const A=Un.rows(wb.Sheets[sn]),h=Un.hdr(A,al=>al.includes("soalobjektif")&&(al.includes("nama")||al.includes("namasiswa")));if(h<0)continue;
+  const al=A[h].map(Un.al),nC=al.findIndex(x=>x=="nama"||x=="namasiswa"),kC=al.findIndex(x=>x=="kelas"||x=="rombel"),iC=al.indexOf("nisn");
+  const isNum=v=>{const s=String(v==null?"":v).trim();return /^\d+$/.test(s)&&+s>0&&+s<=300};
+  let nr=-1;for(const r of[h,h+1]){if((A[r]||[]).filter(isNum).length>=3){nr=r;break}}
+  if(nr<0)continue;
+  const nos={};(A[nr]||[]).forEach((v,c)=>{if(isNum(v))nos[c]=+String(v).trim()});
+  const n=Math.max(...Object.values(nos)),K=A[nr+1]||[],rows=[];
+  const nk=v=>String(v==null?"":v).split(",").map(x=>x.trim().toUpperCase()).join(",");
+  for(let r=nr+2;r<A.length;r++){const w=A[r]||[],nama=Un.str(w[nC]);if(!nama||/^(jumlah|%|kategori|total|rata|tertinggi|terendah)/i.test(nama)||/percobaan/i.test(nama))continue;
+   const ch=Array(n).fill("-");let any=false;
+   for(const c in nos){const a=Un.str(w[c]);if(!a)continue;any=true;const k=Un.str(K[c]);ch[nos[c]-1]=(k=="-"||nk(a)==nk(k))?"1":"0"}
+   if(any)rows.push({nama,kelas:kC>=0?Un.str(w[kC]):"",nisn:iC>=0?Un.nis(w[iC]):"",v:ch.join("")})}
+  if(rows.length)return{src:"kkmi",sheet:sn,n,rows,pakets:[],tgl:""}}
  return null};
 /* Cocokkan nama di file dengan daftar siswa (nama + kelas, lalu nama saja, lalu urutan kata dibalik) */
 Un.nis=v=>String(v==null?"":v).replace(/\.0+$/,"").replace(/\D/g,"").replace(/^0+/,"");
