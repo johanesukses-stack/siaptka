@@ -52,7 +52,7 @@
       <p class="mut" id="pTgl" style="margin:6px 0 0"></p>
     </div>
     <div id="pMapel"></div>
-    <div class="card"><p class="mut" style="margin:0">Catatan: nilai antar-tryout bisa berbeda karena tingkat kesulitan soal berbeda, jadi naik/turun nilai belum tentu berarti kemampuan berubah. Persentase kesiapan dihitung dari seluruh tryout yang sudah dikerjakan ananda. Halaman ini hanya menampilkan data ananda sendiri. Bila ada yang ingin ditanyakan, silakan hubungi wali kelas.</p></div>
+    <div class="card"><p class="mut" style="margin:0">Catatan: nilai antar-tryout bisa berbeda karena tingkat kesulitan soal berbeda, jadi naik/turun nilai belum tentu berarti kemampuan berubah. Persentase kesiapan dihitung dari soal-soal tryout ananda yang materinya sudah diperiksa dan dikonfirmasi guru; nilai tiap tryout tetap dari semua soal. Materi yang soalnya masih sedikit tidak disebut sudah kuat atau lemah. Halaman ini hanya menampilkan data ananda sendiri. Bila ada yang ingin ditanyakan, silakan hubungi wali kelas.</p></div>
   </div>
 </main>
 <footer class="mut">MI Husnayain Sleman — halaman ini hanya untuk orang tua/wali siswa Kelas 6.</footer>
@@ -76,13 +76,14 @@ function render(d){
   const urut=["MTK","BIN","IPAS"];
   $("pMapel").innerHTML=urut.filter(mp=>d.mapel&&d.mapel[mp]).map(mp=>{const m=d.mapel[mp],k=KELAS_BD[m.kesiapan]||"n";
     const tes=(m.tes||[]).map(t=>`<tr><td>${esc(t.nama)}</td><td>${tglID(t.tgl)}</td><td>${t.nilai}</td></tr>`).join("");
-    const perlu=(m.perlu||[]).length?`<ul>${m.perlu.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mut" style="margin:4px 0 0">Tidak ada materi yang tertinggal — pertahankan.</p>`;
+    const perlu=(m.perlu||[]).length?`<ul>${m.perlu.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:m.pct==null?`<p class="mut" style="margin:4px 0 0">Belum ada materi yang cukup terkonfirmasi untuk disimpulkan.</p>`:`<p class="mut" style="margin:4px 0 0">Tidak ada materi tertinggal dari data yang sudah cukup — pertahankan.</p>`;
+    const lihat=(m.lihatLagi||[]).length?`<h3>Masih perlu dilihat lagi</h3><p class="mut" style="margin:2px 0 0">Soalnya masih sedikit, jadi belum disimpulkan kuat atau lemah.</p><ul>${m.lihatLagi.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
     const kuat=(m.kuat||[]).length?`<h3>Materi yang sudah kuat</h3><ul>${m.kuat.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
     return `<div class="card"><div class="row"><h2>${esc(m.label)}</h2><span class="bd ${k}">${esc(m.kesiapan)}</span></div>
-    <div class="row" style="margin-top:6px"><span class="pct">${m.pct==null?"–":m.pct+"%"}</span><span class="mut">Rata-rata kelas: ${m.rataKelas==null?"–":m.rataKelas+"%"}</span></div>
+    <div class="row" style="margin-top:6px"><span class="pct">${m.pct==null?"–":m.pct+"%"}</span></div>
     <div class="bar"><i class="${k}" style="width:${m.pct==null?0:m.pct}%"></i></div>
     ${tes?`<h3>Riwayat nilai tryout</h3><table><thead><tr><th>Tryout</th><th>Tanggal</th><th>Nilai</th></tr></thead><tbody>${tes}</tbody></table>`:""}
-    <h3>Materi yang perlu dipelajari di rumah</h3>${perlu}${kuat}
+    <h3>Materi yang perlu dipelajari di rumah</h3>${perlu}${kuat}${lihat}
     <div class="arahan">${esc(ARAHAN[m.kesiapan]||"")}</div></div>`}).join("");
   $("loginCard").hidden=true;$("profil").hidden=false;
 }

@@ -100,7 +100,7 @@ button.card{cursor:pointer}button.card.on{border-color:var(--pr);box-shadow:0 0 
 .mt .sn{color:var(--mu);font-size:12px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mt .ds{color:var(--mu);font-size:12px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mt select{min-width:240px}
-.mt tr.cek td:first-child{box-shadow:inset 3px 0 0 var(--wac)}.mt tr.tidak td:first-child{box-shadow:inset 3px 0 0 var(--badc)}
+.mt tr.perlu td:first-child{box-shadow:inset 3px 0 0 var(--wac)}.mt tr.belum td:first-child{box-shadow:inset 3px 0 0 var(--badc)}
 .scroll{max-height:520px;overflow:auto}
 .scroll thead th{position:sticky;top:0;z-index:1}
 /* grafik */
@@ -173,10 +173,10 @@ button.card{cursor:pointer}button.card.on{border-color:var(--pr);box-shadow:0 0 
 <section id="v-tes" hidden><h2>Tes &amp; Butir</h2>
 <p class="sub">Satu tes = satu paket soal (mis. Tryout IPAS Paket 3). Setiap nomor soal dihubungkan ke satu indikator kisi-kisi supaya nilai siswa bisa dibaca per indikator.</p>
 <details class="box guide" id="tGuide"><summary>Panduan menu ini (baca sekali, 1 menit)</summary><div id="tGuideIsi"></div></details>
-<div class="bar"><button class="p big" id="tUnggah">Unggah file soal / data ujian</button><button id="tBaru">+ Buat tes manual</button><button id="tTemplate">Unduh template soal</button><input type="file" id="tFile" accept=".xlsx,.xls,.csv" hidden></div>
-<div id="tEd"></div>
-<h3>Daftar tes</h3>
-<div class="wrap"><table><thead><tr><th>Nama tes</th><th>Mapel</th><th>Tanggal</th><th>Butir terpetakan</th><th class="num">Siswa bernilai</th><th class="num">Rata-rata</th><th></th></tr></thead><tbody id="tTb"></tbody></table></div>
+<div class="bar"><button class="p big" id="tUnggah">Unggah file soal / data ujian</button><button id="tBaru">+ Buat tes manual</button><button id="tTemplate">Unduh template soal</button><button id="tAuditBtn">Impor audit indikator (CSV)</button><input type="file" id="tFile" accept=".xlsx,.xls,.csv" hidden><input type="file" id="tAuditFile" accept=".csv" hidden></div>
+<div id="tAudit"></div><div id="tEd"></div>
+<h3>Daftar tes</h3><div class="bar"><label style="margin:0" for="tKat">Kategori</label><select id="tKat" style="width:auto"><option value="">Semua kategori</option><option>Dinas</option><option>Mandiri</option><option>Kemenag</option><option>JMD</option><option>JSIT</option><option>Lainnya</option></select><span class="small muted">Kategori data lama yang belum tersimpan ditandai “dugaan” dan tidak ditulis sebelum guru menyimpan editor.</span></div>
+<div class="wrap"><table><thead><tr><th>Nama tes</th><th>Mapel</th><th>Kategori</th><th>Tanggal</th><th>Pemetaan indikator</th><th class="num">Siswa bernilai</th><th class="num">Rata-rata</th><th></th></tr></thead><tbody id="tTb"></tbody></table></div>
 <p class="sub" id="tKet" style="margin-top:10px"></p></section>
 <section id="v-hasil" hidden><h2>Input Hasil</h2><p class="sub">Ketik 1 (benar), 0 (salah), atau - (kosong) per butir; kursor pindah otomatis. Bisa juga tempel blok 1/0 dari Excel, atau unggah file nilai (matriks siswa x nomor, file analisis butir, atau file data ujian). Tersimpan otomatis.</p>
 <div class="bar"><select id="hTes" style="width:auto;max-width:100%"></select><select id="hKelas" style="width:auto"></select><button class="p" id="hUnggah">Unggah nilai (Excel/CSV)</button><button id="hTemplate">Unduh template nilai</button><input type="file" id="hFile" accept=".xlsx,.xls,.csv" hidden></div><div id="hImp"></div><p class="sub small" id="hInfo"></p><div class="wrap" id="hGrid"></div></section>
@@ -186,11 +186,11 @@ button.card{cursor:pointer}button.card.on{border-color:var(--pr);box-shadow:0 0 
 <section id="v-atur" hidden><h2>Pengaturan</h2><p class="sub">Ambang batas penilaian (dalam persen). Perubahan langsung dipakai di semua dasbor.</p><div class="box" style="max-width:560px">
 <label>Indikator berstatus <b>Menguasai</b> jika penguasaan &ge;</label><input id="cM" type="number">
 <label>Indikator berstatus <b>Berkembang</b> jika &ge; (di bawahnya: Perlu pendampingan)</label><input id="cB" type="number">
-<label>Minimal butir per indikator agar statusnya dianggap kuat (di bawahnya tetap dihitung, ditandai "data masih sedikit")</label><input id="cMin" type="number">
+<label>Minimal butir terkonfirmasi per indikator agar boleh disimpulkan oke/lemah (di bawahnya: bukti belum cukup)</label><input id="cMin" type="number">
 <label>Bobot tes terbaru (%), sisanya dibagi rata ke tes sebelumnya</label><input id="cW" type="number">
 <label>Kesiapan mapel: <b>Siap</b> jika &ge;</label><input id="cSiap" type="number">
 <label>Kesiapan mapel: <b>Hampir siap</b> jika &ge; (di bawahnya: Perlu pendampingan intensif)</label><input id="cHmp" type="number"></div>
-<div class="box" style="max-width:560px"><b>Cara kesiapan dihitung</b><p class="sub" style="margin:6px 0 0">Penguasaan tiap indikator = persentase butir benar pada indikator itu (tes terbaru diberi bobot lebih besar). Kesiapan mapel = rata-rata penguasaan semua indikator yang sudah diukur, ditimbang dengan bobot indikator di kisi-kisi. Nilai tes = persentase butir benar di satu tes. Butir PG kompleks/Benar-Salah dihitung benar hanya jika skornya penuh, sama seperti file analisis butir.</p></div></section>
+<div class="box" style="max-width:560px"><b>Cara kesiapan dihitung</b><p class="sub" style="margin:6px 0 0">Penguasaan tiap indikator hanya memakai butir yang pemetaannya <b>terkonfirmasi</b> (tes terbaru diberi bobot lebih besar); butir perlu dicek/belum tidak ikut analisis indikator, tetapi nilai total tes tetap memakai semua butir bernilai. Kesiapan mapel = rata-rata penguasaan semua indikator yang sudah diukur, ditimbang dengan bobot indikator di kisi-kisi. Nilai tes = persentase butir benar di satu tes. Butir PG kompleks/Benar-Salah dihitung benar hanya jika skornya penuh, sama seperti file analisis butir.</p></div></section>
 <section id="v-akses" hidden><h2>Akses Guru</h2><p class="sub">Hanya email yang terdaftar di sini yang bisa masuk. Guru hanya bisa mengubah mapel yang diberikan; semua guru bisa melihat semuanya.</p>
 <div class="box" style="max-width:520px"><label>Email Gmail guru</label><input id="aEmail" placeholder="nama@gmail.com"><label>Mapel yang boleh diubah</label>
 <label class="ck"><input type="checkbox" class="aM" value="MTK"> TKA Matematika</label><label class="ck"><input type="checkbox" class="aM" value="BIN"> TKA Bahasa Indonesia</label><label class="ck"><input type="checkbox" class="aM" value="IPAS"> TKAD IPAS</label>
@@ -442,7 +442,7 @@ Un.cocokkan=(items,L,opt)=>{
   const pv=prev[k];
   if(pv&&pv.kode&&P.by.has(pv.kode)){out[k]={kode:pv.kode,st:"simpan",sk:1,alt:[pv.kode]};used.set(pv.kode,(used.get(pv.kode)||0)+1);return}
   const r=Un.skor(b,P,opt.mem);
-  if(r.fix){out[k]={kode:r.fix.kode,st:r.how=="ingat"?"ingat":"pasti",sk:1,alt:[r.fix.kode]};used.set(r.fix.kode,(used.get(r.fix.kode)||0)+1);return}
+  if(r.fix){out[k]={kode:r.fix.kode,st:r.how=="ingat"?"ingat":"pasti",how:r.how,sk:1,alt:[r.fix.kode]};used.set(r.fix.kode,(used.get(r.fix.kode)||0)+1);return}
   const T=top(r.S);out[k].alt=T.slice(0,4).map(x=>P.R[x[1]].kode);out[k].S=r.S;
   if(!T.length||T[0][0]<C.min){out[k].sk=T.length?T[0][0]:0;return}
   free.push(k);rows.push(r.S)});
@@ -459,9 +459,9 @@ Un.cocokkan=(items,L,opt)=>{
    if(opt.diag)opt.diag.push({k,s,s1,s2,dup,top:T[0][1]==j});
    if(out[k].alt[0]!=out[k].kode)out[k].alt=[out[k].kode,...out[k].alt.filter(x=>x!=out[k].kode)].slice(0,4)})}
  out.forEach(o=>delete o.S);return out};
-/* Ingatan dari tes yang sudah tersimpan: hash soal -> kode, dan teks materi -> kode */
+/* Ingatan hanya dari butir terkonfirmasi di tes lain: hash soal -> kode, dan teks materi -> kode */
 Un.ingatan=(T,mp,kecuali)=>{const h=new Map,m=new Map,add=(M,k,v)=>{if(!k||!v)return;const x=M.get(k)||new Map;x.set(v,(x.get(v)||0)+1);M.set(k,x)};
- (T||[]).forEach(t=>{if(t.mapel!=mp||t.id==kecuali)return;(t.butir||[]).forEach((k,i)=>{if(!k)return;add(h,(t.hs||[])[i],k);add(m,Un.n(Un.split((t.materi||[])[i]).teks),k)})});
+ (T||[]).forEach(t=>{if(t.mapel!=mp||t.id==kecuali)return;(t.butir||[]).forEach((k,i)=>{if(!k||statusButir(t,i)!="terkonfirmasi")return;add(h,(t.hs||[])[i],k);add(m,Un.n(Un.split((t.materi||[])[i]).teks),k)})});
  return{h,m}};
 /* Tebak mapel dari isi butir: kode indikator, kata kunci, dan kecocokan dengan kisi-kisi */
 Un.KW={MTK:"bilangan pecahan desimal persen persentase operasi hitung penjumlahan pengurangan perkalian pembagian kpk fpb bangun datar ruang luas keliling volume sudut satuan panjang berat waktu pengukuran geometri data diagram tabel grafik aljabar pola persamaan kubus balok segitiga persegi lingkaran simetri koordinat modus median peluang neraca jam",
@@ -475,6 +475,114 @@ Un.tebakMapel=(items,IND,MPK)=>{
   const tk=Un.tok(b.teks+" "+(b.dom||"")+" "+Un.split(b.teks).br+" "+String(b.soal).slice(0,300));MPK.forEach(mp=>{let c=0;tk.forEach(t=>{if(kw[mp].has(t))c++});sc[mp]+=Math.min(1,c/3)})}
  MPK.forEach(mp=>{const L=IND.filter(i=>i.mapel==mp&&i.aktif);if(!L.length)return;const P=Un.prep(L);let s=0;for(const b of items.slice(0,40)){const r=Un.skor(b,P,null);s+=r.fix?1:Math.min(1,Math.max(...r.S)*2)}sc[mp]+=s*.6});
  const best=MPK.slice().sort((a,b)=>sc[b]-sc[a]);return sc[best[0]]>0?best[0]:""};
+/* ---------- kategori tes, status pemetaan, bukti indikator, audit CSV (murni, diuji lokal) ---------- */
+const KAT_TES=["Dinas","Mandiri","Kemenag","JMD","JSIT","Lainnya"];
+function dugaanKategori(t){const s=[t&&t.nama,t&&t.paket,t&&t.sumber].filter(Boolean).join(" ").toLowerCase();
+ if(/\bjsit\b/.test(s))return"JSIT";
+ if(/\bjmd\b/.test(s))return"JMD";
+ if(/kemenag|kementerian agama/.test(s))return"Kemenag";
+ if(/\bdinas\b|kapanewon|kabupaten|\bdisdik\b/.test(s))return"Dinas";
+ if(/\bmandiri\b/.test(s))return"Mandiri";
+ return"Lainnya"}
+/* Kategori tersimpan hanya dipercaya bila termasuk daftar; data lama tidak pernah ditulis diam-diam. */
+function kategoriTes(t){return t&&KAT_TES.includes(t.kategori)?{nilai:t.kategori,dugaan:false}:{nilai:dugaanKategori(t||{}),dugaan:true}}
+/* Status persisten per butir: "terkonfirmasi" | "perlu" | "belum".
+   Tes lama berkode tanpa mapStatus = "perlu" (tebakan lama tidak diklaim terkonfirmasi). */
+function statusButir(t,i){if(!t||!(t.butir||[])[i])return"belum";
+ const s=(t.mapStatus||[])[i];return s==="terkonfirmasi"?"terkonfirmasi":"perlu"}
+function hitungStatusTes(t){const c={terkonfirmasi:0,perlu:0,belum:0,total:(t&&t.butir||[]).length};
+ (t&&t.butir||[]).forEach((k,i)=>c[statusButir(t,i)]++);c.lengkap=c.total>0&&c.terkonfirmasi===c.total;return c}
+/* Ketat: hanya pilihan/konfirmasi guru, status terkonfirmasi yang sudah ada, atau kode persis di file.
+   Kemiripan tinggi ("cocok"), "cek", ingatan, teks deskripsi persis, dan pemetaan tersimpan lama = perlu dicek. */
+function statusEditor(m){if(!m||!m.kode)return"belum";
+ if(m.st==="manual"||m.st==="terkonfirmasi")return"terkonfirmasi";
+ if(m.st==="pasti"&&m.how==="kode")return"terkonfirmasi";
+ return"perlu"}
+function mastDari(hasil,sid,kode,TS,cfg){const riwayat=[];let benar=0,total=0;
+ for(const t of TS||[]){const v=((hasil||{})[t.id]||{})[sid];if(!v)continue;let a=0,c=0;
+  (t.butir||[]).forEach((k,i)=>{if(k!==kode||statusButir(t,i)!=="terkonfirmasi")return;
+   if(v[i]==="1"){a++;c++}else if(v[i]==="0")c++});
+  if(c){riwayat.push({tesId:t.id,nama:t.nama,tanggal:t.tanggal||"",kategori:kategoriTes(t).nilai,benar:a,total:c,p:a/c*100});benar+=a;total+=c}}
+ if(!total)return{n:0,total:0,benar:0,p:null,tren:null,lemah:false,jmlTes:0,riwayat};
+ const P=riwayat.map(x=>x.p),L=P[P.length-1],w=(cfg.w==null?50:cfg.w)/100;
+ return{n:total,total,benar,p:P.length>1?w*L+(1-w)*P.slice(0,-1).reduce((x,y)=>x+y)/(P.length-1):L,
+  tren:P.length>1?L-P[P.length-2]:null,lemah:total<cfg.min,jmlTes:riwayat.length,riwayat}}
+/* Bukti tipis diputuskan dari cfg.min butir terkonfirmasi. Satu tes dengan butir cukup boleh
+   dikelompokkan, tetapi UI wajib menyebut "baru 1 tes" dan tidak mengarang tren. */
+function kelompokBukti(x,cfg){if(!x||x.p==null||!x.total||x.total<cfg.min)return"bukti";
+ return x.p>=cfg.m?"oke":x.p>=cfg.b?"latihan":"lemah"}
+function prioritasLatihan(I,cfg){const urut={lemah:0,latihan:1};
+ return(I||[]).filter(x=>kelompokBukti(x,cfg)in urut)
+  .sort((a,b)=>urut[kelompokBukti(a,cfg)]-urut[kelompokBukti(b,cfg)]||a.p-b.p||b.total-a.total||b.jmlTes-a.jmlTes)}
+function agregatIndikatorKelas(I,siswa,hasil,TS){return(I||[]).map(i=>{
+ let benar=0,total=0,butir=0;const siswaAda=new Set(),tesAda=new Set();
+ for(const t of TS||[]){const pos=[];(t.butir||[]).forEach((k,j)=>{if(k===i.kode&&statusButir(t,j)==="terkonfirmasi")pos.push(j)});
+  butir+=pos.length;if(!pos.length)continue;
+  for(const s of siswa||[]){const v=((hasil||{})[t.id]||{})[s.id];if(!v)continue;let ada=false;
+   pos.forEach(j=>{if(v[j]==="1"){benar++;total++;ada=true}else if(v[j]==="0"){total++;ada=true}});
+   if(ada){siswaAda.add(s.id);tesAda.add(t.id)}}}
+ return{i,benar,total,butir,siswa:siswaAda.size,tes:tesAda.size,p:total?benar/total*100:null}})}
+function saringIndikator(L,q){q=String(q||"").trim().toLowerCase();if(!q)return L||[];
+ return(L||[]).filter(i=>(i.kode+" "+i.materi+" "+i.deskripsi).toLowerCase().includes(q))}
+function validasiIndikatorBaru(o,indikator,boleh){
+ if(!boleh)return"Akunmu tidak punya izin mengubah mapel ini.";
+ if(!o.kode||!o.materi||!o.deskripsi)return"Kode, materi, dan deskripsi indikator baru wajib diisi.";
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(o.kode))return"Kode hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.";
+ if((indikator||[]).some(i=>String(i.kode).toLowerCase()===o.kode.toLowerCase()))return"Kode "+o.kode+" sudah dipakai di kisi-kisi.";
+ return null}
+function parseCSV(teks){teks=String(teks||"").replace(/^\uFEFF/,"");const rows=[];let row=[],sel="",q=false;
+ for(let i=0;i<teks.length;i++){const c=teks[i];
+  if(q){if(c==='"'){if(teks[i+1]==='"'){sel+='"';i++}else q=false}else sel+=c}
+  else if(c==='"'&&sel==="")q=true;
+  else if(c===","){row.push(sel);sel=""}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&teks[i+1]==="\n")i++;row.push(sel);sel="";if(row.some(x=>x!==""))rows.push(row);row=[]}
+  else sel+=c}
+ if(sel!==""||row.length){row.push(sel);if(row.some(x=>x!==""))rows.push(row)}
+ if(!rows.length)return{kolom:[],rows:[]};
+ const kolom=rows[0].map(x=>x.trim());
+ return{kolom,rows:rows.slice(1).map(r=>Object.fromEntries(kolom.map((k,i)=>[k,String(r[i]==null?"":r[i]).trim()]))) } }
+const KOLOM_AUDIT=["paket","no","tipe","label_materi_cbt","ringkasan_tuntutan","indikator_ekstraksi","keputusan","kode_atau_id_baru","indikator_final","alasan","keyakinan","ambigu_cacat","wajib_cek_ui"];
+/* Audit tidak pernah menerapkan apa pun sendiri: hasil fungsi ini hanya pratinjau/review.
+   "aman" = COCOK + wajib_cek_ui bukan ya + tes paket persis + nomor valid + kode lama aktif semapel. */
+function validasiAudit(rows,tes,indikator){const grup=new Map(),seen=new Set();
+ for(const r of rows||[]){const paket=String(r.paket||"").trim(),no=Number(r.no),keputusan=String(r.keputusan||"").trim().toUpperCase(),
+  kode=String(r.kode_atau_id_baru||"").trim(),wajib=/^(ya|yes|true|1)$/i.test(String(r.wajib_cek_ui||"").trim());
+  if(!grup.has(paket)){const t=(tes||[]).find(x=>x.paket&&String(x.paket).trim()===paket)||null;
+   grup.set(paket,{paket,tes:t,tesId:t?t.id:"",mapel:t?t.mapel:"",rows:[]})}
+  const g=grup.get(paket),t=g.tes,masalah=[],catatan=[];
+  if(!paket)masalah.push("paket kosong");
+  if(!t)masalah.push("tes dengan paket persis ini tidak ditemukan");
+  if((tes||[]).filter(x=>x.paket&&String(x.paket).trim()===paket).length>1)masalah.push("lebih dari satu tes memakai paket ini");
+  if(!Number.isInteger(no)||no<1||(t&&no>(t.butir||[]).length))masalah.push("nomor tidak valid untuk tes ini");
+  const kunci=paket+"#"+no;if(seen.has(kunci))masalah.push("baris ganda untuk paket+nomor ini");seen.add(kunci);
+  if(!["COCOK","BARU"].includes(keputusan))masalah.push("keputusan harus COCOK atau BARU");
+  const aw=/^(MTK|BIN|IPAS)(?=[-_ ]|$)/.exec(paket);if(aw&&t&&aw[1]!==t.mapel)masalah.push("mapel paket tidak sama dengan mapel tes");
+  const ind=(indikator||[]).find(i=>i.kode===kode)||null;
+  if(keputusan==="BARU")catatan.push("usulan indikator BARU sementara");
+  if(wajib)catatan.push("wajib cek UI");
+  if(keputusan==="COCOK"&&!ind)catatan.push("kode lama tidak ada di kisi-kisi saat ini");
+  if(ind&&t&&ind.mapel!==t.mapel)catatan.push("kode ada tetapi beda mapel");
+  if(ind&&!ind.aktif)catatan.push("kode ada tetapi tidak aktif");
+  const kodeSiap=!!(ind&&ind.aktif&&t&&ind.mapel===t.mapel);
+  const status=masalah.length?"galat":(keputusan==="COCOK"&&!wajib&&kodeSiap?"aman":"cek");
+  g.rows.push({...r,paket,no,keputusan,kode,wajib,kodeAda:!!ind,kodeSiap,status,aman:status==="aman",masalah,catatan})}
+ return[...grup.values()].map(g=>({...g,rows:g.rows.sort((a,b)=>a.no-b.no),
+  ringkas:{aman:g.rows.filter(r=>r.status==="aman").length,cek:g.rows.filter(r=>r.status==="cek").length,
+   baru:g.rows.filter(r=>r.keputusan==="BARU").length,wajib:g.rows.filter(r=>r.wajib).length,
+   galat:g.rows.filter(r=>r.status==="galat").length}}))}
+function labelKesiapan(p,cfg){return p==null?"Belum ada data":p>=cfg.siap?"Siap":p>=cfg.hmp?"Hampir siap":"Perlu pendampingan intensif"}
+/* Ringkasan orang tua: hanya profil anak ini, hanya nama materi (tanpa kode, peringkat,
+   rata-rata kelas, atau data anak lain); bukti tipis tidak disebut kuat/lemah. */
+function buatRingkasOrtu(s,P,MPK,MP,cfg,tgl){const out={nama:s.nama,kelas:s.kelas||"",nisn:String(s.nisn),tgl,mapel:{}};
+ for(const mp of MPK){const R=P[mp],dedup=a=>[...new Set(a.filter(Boolean))];
+  const perlu=dedup(prioritasLatihan(R.I,cfg).map(x=>x.i.materi)).slice(0,5);
+  const kuat=dedup(R.I.filter(x=>kelompokBukti(x,cfg)==="oke").sort((a,b)=>b.p-a.p||b.total-a.total).map(x=>x.i.materi)).slice(0,3);
+  const lihatLagi=dedup(R.I.filter(x=>x.total>0&&kelompokBukti(x,cfg)==="bukti").map(x=>x.i.materi))
+   .filter(m=>!perlu.includes(m)&&!kuat.includes(m)).slice(0,5);
+  out.mapel[mp]={label:MP[mp].replace(/^(TKA|TKAD) /,""),pct:R.p==null?null:Math.round(R.p),
+   kesiapan:labelKesiapan(R.p,cfg),tes:R.nil.map(x=>({nama:x.t.nama,tgl:x.t.tanggal||"",nilai:Math.round(x.v)})),
+   perlu,kuat,lihatLagi}}
+ return out}
 /*PURE_END*/
 /* ===================== Inti ===================== */
 const MP={MTK:"TKA Matematika",BIN:"TKA Bahasa Indonesia",IPAS:"TKAD IPAS"},MPK=Object.keys(MP),MPS={MTK:"Matematika",BIN:"B. Indonesia",IPAS:"IPAS"};
@@ -635,8 +743,8 @@ $("sTemplate").onclick=()=>{const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["PETUNJUK"],["1. Satu baris = satu siswa. Hapus baris CONTOH."],["2. Nama Siswa dan Kelas wajib diisi (tulis kelas seragam, mis. 6A)."],["3. No. Absen dan NISN opsional. NISN membantu mencocokkan nilai dari aplikasi ujian bila ejaan nama berbeda."],["4. Untuk menambah siswa baru, unggah file lagi. Siswa dengan nama dan kelas yang sama tidak digandakan. Siswa yang tidak ada di file tidak dihapus."],["5. File data ujian (sheet Siswa: no, nama, kelas, nisn) juga bisa langsung diunggah."]]),"Petunjuk");XLSX.writeFile(wb,"Template_Siswa.xlsx")};
 /* ===================== Tes & Butir ===================== */
 const tesUrut=()=>[...D.tes].sort((a,b)=>(a.tanggal||"").localeCompare(b.tanggal||"")||a.nama.localeCompare(b.nama));
-const ST={pasti:["Pasti","g","Kode atau teks indikator sama persis"],simpan:["Tersimpan","g","Sama dengan pemetaan yang sudah tersimpan"],ingat:["Diingat","g","Soal yang sama pernah kamu petakan di tes lain"],cocok:["Cocok","g","Kemiripan tinggi dan jelas berbeda dari indikator lain"],manual:["Dipilih","g","Dipilih atau dikonfirmasi guru"],cek:["Cek","y","Tebakan terbaik aplikasi; pastikan benar"],tidak:["Belum ketemu","r","Belum ada indikator yang dipilih"],nokisi:["Kisi-kisi kosong","n","Kisi-kisi mapel ini belum diunggah"]};
-const hijau=st=>["pasti","simpan","ingat","cocok","manual"].includes(st);
+const ST={terkonfirmasi:["Terkonfirmasi","g","Dikonfirmasi guru atau kode persis di file"],pasti:["Persis di file","y","Kode persis = terkonfirmasi; deskripsi persis tetap perlu dicek guru"],simpan:["Tersimpan lama","y","Pemetaan lama belum dikonfirmasi"],ingat:["Diingat","y","Saran dari butir terkonfirmasi di tes lain; tetap perlu dicek"],cocok:["Mirip tinggi","y","Saran aplikasi, belum dikonfirmasi"],manual:["Dipilih guru","g","Dipilih atau dikonfirmasi guru"],audit:["Dari audit","y","Usulan audit, wajib diperiksa guru"],cek:["Tebakan","y","Tebakan aplikasi; pastikan benar"],tidak:["Belum","r","Belum ada indikator yang dipilih"],nokisi:["Kisi-kisi kosong","n","Kisi-kisi mapel ini belum diunggah"]};
+const ST3={terkonfirmasi:["Terkonfirmasi","g"],perlu:["Perlu dicek","y"],belum:["Belum","r"]};
 const SRC={ujian:"file data ujian",soal:"file soal",analisis:"file analisis butir",template:"template soal"};
 const uwBase=f=>String(f||"").replace(/\.\w+$/,"").replace(/^[0-9a-f]{8}-/i,"").replace(/[_]+/g," ").replace(/^soal\s+/i,"").trim()||"Tes";
 const bersih=s=>String(s||"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
@@ -652,21 +760,22 @@ function guideTes(){const k=MPK.map(m=>`${MPS[m]} <b>${ind(m).length}</b>`).join
  <li><b>File analisis butir</b> (sheet <i>Rekap per Nomor</i> dan <i>Matriks 0-1</i>): materi dan nilai siswa terbaca.</li>
  <li><b>Template</b> dari tombol "Unduh template soal".</li></ul></li>
 <li><b>Periksa tabel pencocokan.</b> Setiap nomor sudah diisi indikator tebakan aplikasi.
- <span class="bd g">Hijau</span> sudah cocok, tidak perlu disentuh.
- <span class="bd y">Cek</span> tebakan terbaik: baca deskripsinya, klik <b>✓ Benar</b> atau pilih indikator lain (saran teratas diberi ★).
- <span class="bd r">Belum ketemu</span> pilih indikatornya.</li>
+ <span class="bd g">Terkonfirmasi</span> hanya kode persis di file atau pilihan guru, dan hanya ini yang masuk analisis indikator.
+  <span class="bd y">Perlu dicek</span> semua saran/tebakan (termasuk kemiripan tinggi dan pemetaan lama): baca deskripsinya, klik <b>✓ Benar</b>, pilih indikator lama lain, atau tambah indikator baru.
+  <span class="bd r">Belum</span> belum ada kode. Nilai total tes tetap dihitung dari semua butir bernilai.</li>
 <li><b>Klik Simpan.</b> Tes terbentuk; nilai siswa di file (jika ada) langsung masuk. Lihat hasilnya di <button class="lk" data-go="dasbor">Dasbor Kelas</button> dan <button class="lk" data-go="profil">Profil Siswa</button>.</li></ol>
 <p class="small muted" style="margin:6px 0 0">Mengunggah ulang file yang sama (mis. setelah ada siswa susulan) cukup lewat tombol yang sama: tes lama diperbarui dan koreksi pemetaanmu tetap dipakai. Pemetaan yang kamu simpan juga diingat untuk soal yang sama di paket lain.</p>`}
-function rTes(){
- $("tGuideIsi").innerHTML=guideTes();if(!D.tes.length&&!ED)$("tGuide").open=true;
- const TS=tesUrut();
- $("tTb").innerHTML=TS.map(t=>{const N=t.butir.length,m=t.butir.filter(Boolean).length,ns=Object.keys(D.hasil[t.id]||{}).length;
-  return `<tr><td><b>${esc(t.nama)}</b>${t.paket?` <span class="small muted">${esc(t.paket)}</span>`:""}</td><td><span class="tag">${t.mapel}</span></td><td style="white-space:nowrap">${tglID(t.tanggal)}</td>
-  <td>${m}/${N}${m<N?` <span class="bd y">${N-m} belum</span>`:` <span class="bd g">lengkap</span>`}</td><td class="num">${ns}</td><td class="num">${pc(rataTes(t))}</td>
-  <td style="white-space:nowrap"><button class="s" data-e="${t.id}">Periksa / ubah</button> <button class="s" data-n="${t.id}">Isi nilai</button> <button class="s d" data-h="${t.id}">Hapus</button></td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Belum ada tes. Klik "Unggah file soal / data ujian" di atas.</td></tr>`;
- const kos=TS.reduce((a,t)=>a+t.butir.filter(k=>!k).length,0);
- $("tKet").textContent=TS.length?`${TS.length} tes, ${TS.reduce((a,t)=>a+t.butir.length,0)} butir${kos?`, ${kos} butir belum terhubung ke indikator (tidak ikut dihitung)`:", semua butir terhubung ke indikator"}.`:"";
- rED()}
+ function rTes(){
+  $("tGuideIsi").innerHTML=guideTes();if(!D.tes.length&&!ED)$("tGuide").open=true;
+  const kat=$("tKat").value,TS=tesUrut().filter(t=>!kat||kategoriTes(t).nilai===kat);
+  $("tTb").innerHTML=TS.map(t=>{const c=hitungStatusTes(t),k=kategoriTes(t),ns=Object.keys(D.hasil[t.id]||{}).length;
+   return `<tr><td><b>${esc(t.nama)}</b>${t.paket?` <span class="small muted">${esc(t.paket)}</span>`:""}</td><td><span class="tag">${t.mapel}</span></td><td>${esc(k.nilai)}${k.dugaan?' <span class="bd y" title="Ditebak dari nama/paket; belum tersimpan">dugaan</span>':""}</td><td style="white-space:nowrap">${tglID(t.tanggal)}</td>
+   <td>${c.terkonfirmasi}/${c.total} terkonfirmasi${c.perlu?` <span class="bd y">${c.perlu} perlu dicek</span>`:""}${c.belum?` <span class="bd r">${c.belum} belum</span>`:""}${c.lengkap?' <span class="bd g">lengkap</span>':""}</td><td class="num">${ns}</td><td class="num">${pc(rataTes(t))}</td>
+   <td style="white-space:nowrap"><button class="s" data-e="${t.id}">Periksa / ubah</button> <button class="s" data-n="${t.id}">Isi nilai</button> <button class="s d" data-h="${t.id}">Hapus</button></td></tr>`}).join("")||`<tr><td colspan="8" class="empty">${D.tes.length?"Tidak ada tes pada kategori ini.":'Belum ada tes. Klik "Unggah file soal / data ujian" di atas.'}</td></tr>`;
+  const C=TS.map(hitungStatusTes),perlu=C.reduce((a,c)=>a+c.perlu,0),belum=C.reduce((a,c)=>a+c.belum,0),kon=C.reduce((a,c)=>a+c.terkonfirmasi,0);
+  $("tKet").textContent=TS.length?`${TS.length} tes tampil: ${kon} butir terkonfirmasi, ${perlu} perlu dicek, ${belum} belum. Analisis indikator hanya memakai yang terkonfirmasi${perlu+belum?" — peta per anak belum lengkap sebelum butir itu diperiksa guru":""}.`:"";
+  rED()}
+ $("tKat").onchange=rTes;
 $("tTb").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.e)bukaTes(d.e);
  if(d.n){pilihTes=d.n;go("hasil");window.scrollTo(0,0)}
@@ -688,7 +797,8 @@ function siapPaket(p,wb,fn,np){
  const items=p.items.map(b=>({no:b.no,teks:b.teks,kode:b.kode,dom:b.dom,tipe:b.tipe,soal:b.soal,opsi:b.opsi,bahas:b.bahas,h:Un.hash(b.soal),file:1}));
  const mp=nm(p.mapel)||nm(p.kode)||Un.tebakMapel(items,D.indikator,MPK)||(np==1?nm(fn):"")||"";
  const H=Un.bacaHasil(wb,p.kode||"");
- const P={key:p.key,kode:p.kode,on:!mp||bisa(mp),mp,nama:(p.nama||(np>1?"Tryout "+(MP[mp]||p.key):uwBase(fn))).trim(),tgl:p.tgl||(H&&H.tgl)||hariIni(),tglF:!!(p.tgl||(H&&H.tgl)),tgt:"",items,hasil:H&&H.rows.length?H:null,cH:true,cT:true};
+ const P={key:p.key,kode:p.kode,on:!mp||bisa(mp),mp,nama:(p.nama||(np>1?"Tryout "+(MP[mp]||p.key):uwBase(fn))).trim(),tgl:p.tgl||(H&&H.tgl)||hariIni(),tglF:!!(p.tgl||(H&&H.tgl)),tgt:"",items,hasil:H&&H.rows.length?H:null,cH:true,cT:true,kategori:"",kategoriDugaan:true,sumberFile:fn};
+ {const k=kategoriTes({nama:P.nama,paket:P.kode,sumber:fn});P.kategori=k.nilai;P.kategoriDugaan=k.dugaan}
  if(mp){cariTarget(P);cocok(P)}else items.forEach(b=>b.m={kode:"",st:"nokisi",sk:0,alt:[]});
  return P}
 const samaMateri=(t,P)=>{const M=t.materi||[];if(!M.length)return 0;let c=0;P.items.forEach(b=>{if(b.teks&&Un.n(M[b.no-1])==Un.n(b.teks))c++});return c/Math.max(P.items.length,M.filter(Boolean).length,1)};
@@ -698,26 +808,26 @@ function cariTarget(P){const T=D.tes.filter(t=>t.mapel==P.mp);
  let t=P.kode&&T.find(t=>t.paket&&t.paket.toLowerCase()==P.kode.toLowerCase());
  if(!t)t=T.find(t=>t.nama.toLowerCase()==P.nama.toLowerCase()&&(!(t.materi||[]).some(Boolean)||samaMateri(t,P)>=.6));
  if(!t)t=T.find(t=>samaMateri(t,P)>=.8);
- P.tgt=t?t.id:"";if(t){P.nama=t.nama;if(!P.tglF&&t.tanggal)P.tgl=t.tanggal}else if(T.some(x=>x.nama.toLowerCase()==P.nama.toLowerCase()))P.nama=namaUnik(P.nama,P.mp)}
+ P.tgt=t?t.id:"";if(t){P.nama=t.nama;const k=kategoriTes(t);P.kategori=k.nilai;P.kategoriDugaan=k.dugaan;if(!P.tglF&&t.tanggal)P.tgl=t.tanggal}else if(T.some(x=>x.nama.toLowerCase()==P.nama.toLowerCase()))P.nama=namaUnik(P.nama,P.mp)}
 /* jalankan pencocokan; pemetaan tes lama yang materinya sama dipertahankan */
 function cocok(P,jaga){
  const L=ind(P.mp),t=P.tgt&&D.tes.find(x=>x.id==P.tgt);let prev=[];
- if(jaga)prev=P.items.map(b=>b.m&&b.m.kode&&["manual","simpan","pasti","ingat","cocok"].includes(b.m.st)?{kode:b.m.kode}:null);
+ if(jaga)prev=P.items.map(b=>b.m&&b.m.kode&&["manual","terkonfirmasi","simpan","pasti","ingat","cocok","audit"].includes(b.m.st)?{kode:b.m.kode}:null);
  else if(t){const M=t.materi||[],adaM=M.some(Boolean);prev=P.items.map(b=>{const k=t.butir[b.no-1];if(!k)return null;if(adaM)return Un.n(Un.split(M[b.no-1]).teks)==Un.n(Un.split(b.teks).teks)?{kode:k}:null;return t.butir.length==Math.max(...P.items.map(x=>x.no))?{kode:k}:null})}
  const R=Un.cocokkan(P.items,L,{prev,mem:Un.ingatan(D.tes,P.mp,P.tgt)});
- P.items.forEach((b,i)=>{const r=R[i];if(jaga&&prev[i]&&b.m.st!="simpan"&&r.st=="simpan")r.st=b.m.st;b.m=r})}
-function hitungST(P){const c={hijau:0,cek:0,tidak:0};P.items.forEach(b=>{const s=b.m.st;hijau(s)?c.hijau++:s=="cek"?c.cek++:c.tidak++});return c}
+ P.items.forEach((b,i)=>{const r=R[i];if(prev[i]&&r.st=="simpan"){if(jaga&&b.m.st!="simpan"){r.st=b.m.st;r.how=b.m.how}else if(!jaga&&t&&statusButir(t,b.no-1)=="terkonfirmasi")r.st="terkonfirmasi"}b.m=r})}
+function hitungST(P){const c={terkonfirmasi:0,perlu:0,belum:0};P.items.forEach(b=>c[statusEditor(b.m)]++);return c}
 /* ---- membuka tes yang sudah ada / tes baru manual ---- */
-function bukaTes(id){const t=D.tes.find(x=>x.id==id);if(!t)return;$("tGuide").open=false;const M=t.materi||[],TP=t.tipe||[],HS=t.hs||[];
- ED={judul:"Periksa / ubah tes: "+t.nama,edit:true,cur:0,only:false,pakets:[{key:t.id,kode:t.paket||"",on:true,mp:t.mapel,nama:t.nama,tgl:t.tanggal||hariIni(),tgt:t.id,hasil:null,
-  items:t.butir.map((k,i)=>({...itemKosong(i+1),teks:M[i]||"",tipe:TP[i]||"",h:HS[i]||"",m:{kode:k||"",st:k?"simpan":(ind(t.mapel).length?"tidak":"nokisi"),sk:k?1:0,alt:k?[k]:[]}}))}]};
+function bukaTes(id){const t=D.tes.find(x=>x.id==id);if(!t)return;$("tGuide").open=false;const M=t.materi||[],TP=t.tipe||[],HS=t.hs||[],K=kategoriTes(t);
+ ED={judul:"Periksa / ubah tes: "+t.nama,edit:true,cur:0,only:false,pakets:[{key:t.id,kode:t.paket||"",on:true,mp:t.mapel,nama:t.nama,tgl:t.tanggal||hariIni(),tgt:t.id,hasil:null,kategori:K.nilai,kategoriDugaan:K.dugaan,
+  items:t.butir.map((k,i)=>({...itemKosong(i+1),teks:M[i]||"",tipe:TP[i]||"",h:HS[i]||"",m:{kode:k||"",st:statusButir(t,i)=="terkonfirmasi"?"terkonfirmasi":k?"simpan":(ind(t.mapel).length?"tidak":"nokisi"),sk:k?1:0,alt:k?[k]:[]}}))}]};
  rED();$("tEd").scrollIntoView({behavior:"smooth",block:"start"})}
 function baruTes(){$("tGuide").open=false;const mp=MPK.find(m=>bisa(m)&&ind(m).length)||MPK.find(bisa)||"MTK";
- ED={judul:"Tes baru (isi manual)",manual:true,cur:0,only:false,pakets:[{key:"baru",kode:"",on:true,mp,nama:"",tgl:hariIni(),tgt:"",hasil:null,items:Array.from({length:30},(_,i)=>itemKosong(i+1))}]};
+ ED={judul:"Tes baru (isi manual)",manual:true,cur:0,only:false,pakets:[{key:"baru",kode:"",on:true,mp,nama:"",tgl:hariIni(),tgt:"",hasil:null,kategori:"Lainnya",kategoriDugaan:false,items:Array.from({length:30},(_,i)=>itemKosong(i+1))}]};
  rED();$("tEd").scrollIntoView({behavior:"smooth",block:"start"})}
 $("tBaru").onclick=baruTes;
 /* ---- tampilan editor pencocokan ---- */
-function opsi(L,m){const sg=(m.alt||[]).filter(k=>L.some(i=>i.kode==k)).slice(0,3),o=(i,st)=>`<option value="${esc(i.kode)}"${i.kode==m.kode?" selected":""}>${st?"★ ":""}${esc(i.kode)} · ${esc(cut(i.deskripsi,74))}</option>`;
+function opsi(L,m){const sg=(m.alt||[]).filter(k=>L.some(i=>i.kode==k)).slice(0,3),o=(i,st)=>`<option value="${esc(i.kode)}" data-teks="${esc((i.kode+" "+i.materi+" "+i.deskripsi).toLowerCase())}"${i.kode==m.kode?" selected":""}>${st?"★ ":""}${esc(i.kode)} · ${esc(cut(i.deskripsi,74))}</option>`;
  let h=`<option value="">(belum dipilih)</option>`;if(m.kode&&!L.some(i=>i.kode==m.kode))h+=`<option value="${esc(m.kode)}" selected>${esc(m.kode)} (tidak aktif/tidak ada di kisi-kisi)</option>`;
  if(sg.length)h+=`<optgroup label="Saran aplikasi">${sg.map(k=>o(L.find(i=>i.kode==k),1)).join("")}</optgroup>`;
  return h+`<optgroup label="${sg.length?"Indikator lain":"Semua indikator"}">${L.filter(i=>!sg.includes(i.kode)).map(i=>o(i)).join("")}</optgroup>`}
@@ -727,26 +837,32 @@ function rED(){if(edSibuk)return;const el=$("tEd");
  /* lepas fokus dulu agar event change/blur selesai sebelum isi editor diganti */
  edSibuk=true;try{if(fa&&el.contains(fa))fa.blur()}finally{edSibuk=false}
  if(!ED){el.innerHTML="";return}
- if(ED.done){el.innerHTML=`<div class="box ed" role="status"><b class="ok">✓ ${ED.done.length} tes tersimpan.</b><ul style="margin:6px 0 10px;padding-left:20px">${ED.done.map(x=>`<li><b>${esc(x.nama)}</b> (${MP[x.mp]}): ${x.map}/${x.N} butir terhubung ke indikator${x.h?`; nilai ${x.h.ok} siswa masuk${x.h.baru?` (${x.h.baru} siswa baru ditambahkan ke daftar siswa)`:""}${x.h.lewat.length?`; ${x.h.lewat.length} dilewati karena belum ada di daftar siswa: ${esc(x.h.lewat.slice(0,4).join(", "))}${x.h.lewat.length>4?", ...":""}`:""}`:""}.</li>`).join("")}${(ED.lewat||[]).map(x=>`<li class="err">${esc(x)}</li>`).join("")}</ul><div class="bar" style="margin:0"><button class="p" data-go="dasbor">Lihat Dasbor Kelas</button><button data-a="tutup">Tutup</button></div></div>`;return}
+ if(ED.done){el.innerHTML=`<div class="box ed" role="status"><b class="ok">✓ ${ED.done.length} tes tersimpan.</b><ul style="margin:6px 0 10px;padding-left:20px">${ED.done.map(x=>`<li><b>${esc(x.nama)}</b> (${MP[x.mp]}): ${x.kon}/${x.N} butir terkonfirmasi, ${x.perlu} perlu dicek, ${x.belum} belum${x.h?`; nilai ${x.h.ok} siswa masuk${x.h.baru?` (${x.h.baru} siswa baru ditambahkan ke daftar siswa)`:""}${x.h.lewat.length?`; ${x.h.lewat.length} dilewati karena belum ada di daftar siswa: ${esc(x.h.lewat.slice(0,4).join(", "))}${x.h.lewat.length>4?", ...":""}`:""}`:""}.</li>`).join("")}${(ED.lewat||[]).map(x=>`<li class="err">${esc(x)}</li>`).join("")}</ul><div class="bar" style="margin:0"><button class="p" data-go="dasbor">Lihat Dasbor Kelas</button><button data-a="tutup">Tutup</button></div></div>`;return}
  const P=ED.pakets[ED.cur],L=P.mp?ind(P.mp):[],c=hitungST(P),T=D.tes.filter(t=>t.mapel==P.mp),bebas=ED.manual||ED.edit;
  let h=`<div class="box ed"><div class="edh"><div><b>${ED.file?"Pratinjau: "+esc(uwBase(ED.file)):esc(ED.judul)}</b><div class="small muted">${ED.file?`Terbaca sebagai ${SRC[ED.src]||"file soal"} (sheet "${esc(ED.sheet)}"): ${ED.pakets.length} paket, ${ED.pakets.reduce((a,p)=>a+p.items.length,0)} soal${ED.pakets.some(p=>p.hasil)?", nilai siswa ikut terbaca":""}. Belum tersimpan sebelum kamu klik Simpan.`:ED.manual?"Pilih indikator untuk tiap nomor, atau tempel daftar materi/kode per nomor lalu biarkan aplikasi mencocokkan.":"Ubah indikator per nomor bila perlu, lalu simpan."}</div></div><button class="s" data-a="batal">Tutup</button></div>`;
- if(ED.pakets.length>1)h+=`<div class="tabs">${ED.pakets.map((p,i)=>{const k=hitungST(p);return `<div class="tab ${i==ED.cur?"on":""}"><input type="checkbox" data-on="${i}" ${p.on?"checked":""} title="Ikut disimpan" aria-label="Simpan paket ${esc(p.kode||p.key||"Paket")}"><button type="button" class="tb" data-tab="${i}" aria-pressed="${i==ED.cur}"><b>${esc(p.kode||p.key||"Paket")}</b> · ${p.mp?MPS[p.mp]:"mapel?"}<small>${p.items.length} soal · ${k.hijau} cocok${k.cek?` · ${k.cek} cek`:""}${k.tidak?` · ${k.tidak} belum`:""}${p.hasil?` · nilai ${p.hasil.rows.length} siswa`:""}</small></button></div>`}).join("")}</div>`;
+ if(ED.pakets.length>1)h+=`<div class="tabs">${ED.pakets.map((p,i)=>{const k=hitungST(p);return `<div class="tab ${i==ED.cur?"on":""}"><input type="checkbox" data-on="${i}" ${p.on?"checked":""} title="Ikut disimpan" aria-label="Simpan paket ${esc(p.kode||p.key||"Paket")}"><button type="button" class="tb" data-tab="${i}" aria-pressed="${i==ED.cur}"><b>${esc(p.kode||p.key||"Paket")}</b> · ${p.mp?MPS[p.mp]:"mapel?"}<small>${p.items.length} soal · ${k.terkonfirmasi} terkonfirmasi${k.perlu?` · ${k.perlu} perlu dicek`:""}${k.belum?` · ${k.belum} belum`:""}${p.hasil?` · nilai ${p.hasil.rows.length} siswa`:""}</small></button></div>`}).join("")}</div>`;
  h+=`<div class="grid4"><div><label for="edMp">Mapel</label><select id="edMp">${P.mp?"":`<option value="">Pilih mapel</option>`}${MPK.map(k=>`<option value="${k}" ${k==P.mp?"selected":""}>${MP[k]}</option>`).join("")}</select></div>
  <div><label for="edNm">Nama tes</label><input id="edNm" value="${esc(P.nama)}" placeholder="mis. Tryout IPAS Paket 3"></div>
  <div><label for="edTg">Tanggal tes</label><input id="edTg" type="date" value="${esc(P.tgl)}"></div>
  <div><label for="edTo">Simpan sebagai</label><select id="edTo" ${ED.edit?"disabled":""}><option value="">Tes baru</option>${T.map(t=>`<option value="${t.id}" ${t.id==P.tgt?"selected":""}>Perbarui: ${esc(cut(t.nama,40))}</option>`).join("")}</select></div></div>`;
- if(P.tgt&&!ED.edit)h+=`<p class="small muted" style="margin:0 0 6px">Tes dengan paket/isi yang sama sudah ada, jadi tes itu yang diperbarui. Nomor yang materinya tidak berubah memakai pemetaan lama (status "Tersimpan"). Pilih "Tes baru" bila ini paket berbeda.</p>`;
+ h+=`<div class="bar" style="margin:0 0 8px"><label style="margin:0" for="edKat">Kategori tes</label><select id="edKat" style="width:auto">${KAT_TES.map(k=>`<option ${k==(P.kategori||"Lainnya")?"selected":""}>${k}</option>`).join("")}</select>${P.kategoriDugaan?'<span class="bd y">dugaan dari nama/paket — periksa; baru tersimpan bila editor ini disimpan</span>':""}</div>`;
+ if(P.tgt&&!ED.edit)h+=`<p class="small muted" style="margin:0 0 6px">Tes dengan paket/isi yang sama sudah ada, jadi tes itu yang diperbarui. Nomor yang materinya tidak berubah memakai pemetaan lama beserta statusnya; pemetaan lama tanpa konfirmasi tetap perlu dicek. Pilih "Tes baru" bila ini paket berbeda.</p>`;
  if(bebas)h+=`<div class="bar" style="margin:4px 0 8px;align-items:flex-start"><div><label for="edN" style="margin-top:0">Jumlah soal</label><input id="edN" type="number" min="1" max="200" value="${P.items.length}" style="width:100px"></div><details class="box" style="margin:0;flex:1;min-width:260px"><summary>Tempel materi atau kode per nomor</summary><p class="small muted" style="margin:6px 0">Satu baris = satu nomor, urut dari nomor 1. Isi materi/indikator soal (mis. salin dari kisi-kisi naskah) atau kode indikator.</p><textarea id="edPaste" rows="5"></textarea><button data-a="terap" class="s" style="margin-top:6px">Terapkan &amp; cocokkan</button></details></div>`;
  if(!P.mp)h+=`<p class="err">Mapel paket ini belum terdeteksi. Pilih mapelnya dulu.</p>`;
  else if(!L.length)h+=`<p class="err">Kisi-kisi ${MP[P.mp]} belum ada. Tes tetap bisa disimpan (materi tiap nomor ikut tersimpan). Setelah kisi-kisi diunggah, buka tes ini lalu klik "Cocokkan ulang otomatis".</p>`;
  if(P.mp&&!bisa(P.mp))h+=`<p class="err">Akunmu tidak punya izin mengubah ${MP[P.mp]}, jadi paket ini tidak akan disimpan.</p>`;
- h+=`<div class="sum"><span><b>${P.items.length}</b> soal:</span><span class="bd g">${c.hijau} cocok</span><span class="bd y">${c.cek} perlu dicek</span><span class="bd r">${c.tidak} belum</span>${c.cek?`<button class="s" data-a="setuju" title="Tandai semua tebakan kuning sebagai benar">✓ Setujui semua tebakan kuning</button>`:""}${(ED.edit||ED.manual)&&L.length?`<button class="s" data-a="ulang">Cocokkan ulang otomatis</button>`:""}<label class="ck" style="margin:0 0 0 auto"><input type="checkbox" id="edOnly" ${ED.only?"checked":""}> Tampilkan hanya yang perlu dicek</label></div>`;
- const rows=P.items.map((b,i)=>{if(ED.only&&hijau(b.m.st))return"";const m=b.m,s=ST[m.st]||ST.tidak,x=m.kode?D.indikator.find(z=>z.kode==m.kode):null,tp=Un.tipe(b.tipe);
-  return `<tr class="${m.st}"><td class="no">${b.no}${tp?`<div class="small muted" style="font-weight:400">${Un.TIPE[tp]}</div>`:""}</td>
-  <td class="mf">${bebas&&!b.file?`<input data-mi="${i}" value="${esc(b.teks)}" placeholder="materi/indikator (boleh kosong)" aria-label="Materi nomor ${b.no}">`:`<div>${esc(b.teks||b.kode||"(tanpa materi)")}</div>`}${b.soal?`<div class="sn">${esc(cut(bersih(b.soal),240))}</div>`:""}</td>
-  <td><select data-i="${i}" aria-label="Indikator nomor ${b.no}" ${L.length?"":"disabled"}>${opsi(L,m)}</select>${x?`<div class="ds" title="${esc(x.deskripsi)}">${esc(x.materi)}: ${esc(x.deskripsi)}</div>`:""}</td>
-  <td><span class="bd ${s[1]}" title="${esc(s[2])}">${s[0]}</span>${m.st=="cek"?`<div><button class="s" data-ok="${i}" style="margin-top:4px">✓ Benar</button></div>`:""}${m.dup?`<div class="small muted" style="margin-top:3px">indikator ini juga dipakai nomor lain</div>`:""}</td></tr>`}).join("");
- h+=`<div class="wrap scroll"><table class="mt"><thead><tr><th>No</th><th>Materi / soal di file</th><th>Indikator kisi-kisi</th><th>Status</th></tr></thead><tbody>${rows||`<tr><td colspan="4" class="empty">Semua nomor sudah cocok.</td></tr>`}</tbody></table></div>`;
+ h+=`<div class="sum"><span><b>${P.items.length}</b> soal:</span><span class="bd g">${c.terkonfirmasi} terkonfirmasi</span><span class="bd y">${c.perlu} perlu dicek</span><span class="bd r">${c.belum} belum</span>${c.perlu?`<button class="s" data-a="setuju" title="Hanya sesudah membaca semua baris perlu dicek di paket ini">Konfirmasi semua yang perlu dicek…</button>`:""}${(ED.edit||ED.manual)&&L.length?`<button class="s" data-a="ulang">Cocokkan ulang otomatis</button>`:""}<label class="ck" style="margin:0 0 0 auto"><input type="checkbox" id="edOnly" ${ED.only?"checked":""}> Tampilkan hanya yang belum terkonfirmasi</label></div>${c.perlu+c.belum?`<p class="err" style="margin:0 0 8px">${c.perlu+c.belum} butir belum terkonfirmasi tidak akan masuk analisis indikator/peta per anak. Nilai total tes tetap dihitung.</p>`:""}`;
+ const rows=P.items.map((b,i)=>{const m=b.m,s3=statusEditor(m);if(ED.only&&s3=="terkonfirmasi")return"";const s=ST[m.st]||ST.tidak,x=m.kode?D.indikator.find(z=>z.kode==m.kode):null,tp=Un.tipe(b.tipe),A=b.audit;
+  return `<tr class="${s3}"><td class="no">${b.no}${tp?`<div class="small muted" style="font-weight:400">${Un.TIPE[tp]}</div>`:""}</td>
+  <td class="mf">${bebas&&!b.file?`<input data-mi="${i}" value="${esc(b.teks)}" placeholder="materi/indikator (boleh kosong)" aria-label="Materi nomor ${b.no}">`:`<div>${esc(b.teks||b.kode||"(tanpa materi)")}</div>`}${b.soal?`<div class="sn">${esc(cut(bersih(b.soal),240))}</div>`:""}${A?`<div class="box" style="margin:8px 0 0;padding:8px"><b>Audit: ${esc(A.keputusan)}${A.wajib?" · wajib cek UI":""}${A.status=="galat"?" · galat":""}</b><div class="small">${esc(A.ringkasan_tuntutan||"")}</div><div class="small"><b>Indikator audit:</b> ${esc(A.indikator_final||"")} <span class="muted">(${esc(A.kode||"tanpa kode")}${A.keputusan=="BARU"?" — ID sementara, bukan kode final":A.kodeAda?"":" — kode tidak ada di kisi-kisi saat ini"})</span></div>${A.alasan?`<div class="small muted">${esc(A.alasan)}</div>`:""}${A.ambigu_cacat?`<div class="small err">Catatan: ${esc(A.ambigu_cacat)}</div>`:""}${A.masalah&&A.masalah.length?`<div class="small err">${esc(A.masalah.join("; "))}</div>`:""}</div>`:""}</td>
+  <td><input data-cari="${i}" placeholder="Cari kode / materi / deskripsi indikator lama…" aria-label="Cari indikator nomor ${b.no}" style="margin-bottom:4px" ${L.length?"":"disabled"}><select data-i="${i}" aria-label="Indikator nomor ${b.no}" ${L.length?"":"disabled"}>${opsi(L,m)}</select>${x?`<div class="ds" title="${esc(x.deskripsi)}">${esc(x.materi)}: ${esc(x.deskripsi)}</div>`:""}
+  <details style="margin-top:6px"><summary class="small">Tidak ada yang cocok persis? Tambah indikator baru</summary><div class="box" style="margin:6px 0 0;padding:8px">
+  <label>Kode unik baru</label><input id="nbKode-${i}" placeholder="mis. ${esc(P.mp||"MTK")}-45">
+  <label>Materi</label><input id="nbMateri-${i}" value="${esc(A?A.label_materi_cbt||"":"")}">
+  <label>Deskripsi indikator</label><textarea id="nbDesk-${i}" rows="2">${esc(A?A.indikator_final||"":"")}</textarea>
+  <button class="s p" data-baru="${i}" style="margin-top:6px">Tambah &amp; pakai untuk nomor ini</button><div class="small muted">Mapel mengikuti tes (${esc(P.mp||"-")}). Indikator baru langsung tersimpan ke kisi-kisi; tesnya tetap perlu disimpan.</div></div></details></td>
+  <td><span class="bd ${ST3[s3][1]}">${ST3[s3][0]}</span><div class="small muted" style="margin-top:3px" title="${esc(s[2])}">${esc(s[0])}${m.st=="pasti"?(m.how=="kode"?" (kode persis)":" (deskripsi persis)"):""}</div>${s3=="perlu"?`<div><button class="s" data-ok="${i}" style="margin-top:4px">✓ Benar</button></div>`:""}${m.dup?`<div class="small muted" style="margin-top:3px">indikator ini juga dipakai nomor lain</div>`:""}</td></tr>`}).join("");
+ h+=`<div class="wrap scroll"><table class="mt"><thead><tr><th>No</th><th>Materi / soal di file</th><th>Indikator kisi-kisi</th><th>Status</th></tr></thead><tbody>${rows||`<tr><td colspan="4" class="empty">Semua nomor sudah terkonfirmasi.</td></tr>`}</tbody></table></div>`;
  if(P.hasil){const I=cocokInfo(P.hasil.rows),t=P.tgt&&D.tes.find(x=>x.id==P.tgt),ada=t?Object.keys(D.hasil[t.id]||{}).length:0;
   h+=`<div class="box" style="margin:12px 0 0"><b>Nilai siswa ikut terbaca:</b> ${P.hasil.rows.length} siswa × ${P.hasil.n} nomor (sheet "${esc(P.hasil.sheet)}"). ${I.a.length} sudah ada di daftar siswa${I.b.length?`, ${I.b.length} belum ada (${esc(I.b.slice(0,5).map(r=>r.nama).join(", "))}${I.b.length>5?", ...":""})`:""}.
   <label class="ck"><input type="checkbox" id="edH" ${P.cH?"checked":""}> Masukkan nilai ini ke tes${ada?` (nilai lama siswa yang sama akan diganti)`:""}</label>
@@ -759,51 +875,86 @@ function rED(){if(edSibuk)return;const el=$("tEd");
 const curP=()=>ED&&ED.pakets?ED.pakets[ED.cur]:null;
 $("tEd").addEventListener("click",e=>{if(!ED)return;const t=e.target,P=curP();
  if(t.matches("input"))return;
- const a=t.closest("[data-a]"),tab=t.closest("[data-tab]"),ok=t.closest("[data-ok]");
- if(ok){const b=P.items[+ok.dataset.ok];b.m={...b.m,st:"manual",dup:0};rED();return}
+ const a=t.closest("[data-a]"),tab=t.closest("[data-tab]"),ok=t.closest("[data-ok]"),baru=t.closest("[data-baru]");
+ if(baru){const i=+baru.dataset.baru,b=P.items[i],o={mapel:P.mp,kode:$("nbKode-"+i).value.trim(),materi:$("nbMateri-"+i).value.trim(),deskripsi:$("nbDesk-"+i).value.trim(),bobot:1,aktif:true};
+  if(!P.mp)return alert("Pilih mapel tes dulu.");const er=validasiIndikatorBaru(o,D.indikator,bisa(P.mp));if(er)return alert(er);
+  D.indikator.push(o);b.m={kode:o.kode,st:"manual",sk:1,alt:[o.kode],dup:0};sv();rED();return}
+ if(ok){const b=P.items[+ok.dataset.ok];if(!ind(P.mp).some(i=>i.kode==b.m.kode))return alert("Kode ini tidak aktif/tidak ada di kisi-kisi. Pilih indikator lama yang aktif atau tambah indikator baru dulu.");b.m={...b.m,st:"manual",dup:0};rED();return}
  if(tab&&!a){ED.cur=+tab.dataset.tab;rED();return}
  if(!a)return;const x=a.dataset.a;
  if(x=="batal"){if(ED.file&&!confirm("Tutup pratinjau? Hasil unggahan ini belum tersimpan."))return;ED=null;rED();return}
  if(x=="tutup"){ED=null;rED();return}
- if(x=="setuju"){P.items.forEach(b=>{if(b.m.st=="cek")b.m={...b.m,st:"manual",dup:0}});rED();return}
+ if(x=="setuju"){const L=P.items.filter(b=>statusEditor(b.m)=="perlu"&&ind(P.mp).some(i=>i.kode==b.m.kode));
+  if(!confirm(`Konfirmasi ${L.length} butir yang perlu dicek di paket ini?\n\nKlik OK hanya bila semua baris itu sudah dibaca dan indikatornya memang cocok persis. Butir belum berkode tidak ikut.`))return;
+  L.forEach(b=>b.m={...b.m,st:"manual",dup:0});rED();return}
  if(x=="ulang"){cocok(P,true);rED();return}
  if(x=="terap"){const L=$("edPaste").value.split(/\r?\n/).map(s=>s.trim());while(L.length&&!L[L.length-1])L.pop();if(!L.length)return;
   const I=ind(P.mp);P.items=L.map((l,i)=>{const b=P.items[i]||itemKosong(i+1),k=I.find(z=>z.kode.toLowerCase()==l.toLowerCase());return{...b,no:i+1,teks:k?"":l,kode:k?k.kode:"",m:{kode:"",st:"tidak",sk:0,alt:[]}}});cocok(P,true);rED();return}
  if(x=="simpan")simpanED()});
 $("tEd").addEventListener("change",e=>{if(!ED||ED.done)return;const t=e.target,P=curP(),d=t.dataset;
  if(d.on!=null){ED.pakets[+d.on].on=t.checked;rED();return}
- if(d.i!=null){const b=P.items[+d.i];b.m={...b.m,kode:t.value,st:t.value?"manual":(ind(P.mp).length?"tidak":"nokisi"),dup:0};rED();return}
- if(d.mi!=null){const b=P.items[+d.mi];b.teks=t.value.trim();if(!["manual","simpan"].includes(b.m.st)||!b.m.kode){b.m={kode:"",st:"tidak",sk:0,alt:[]};cocok(P,true)}rED();return}
+ if(d.i!=null){const b=P.items[+d.i];if(t.value&&!ind(P.mp).some(i=>i.kode==t.value)){alert("Kode ini tidak aktif/tidak ada di kisi-kisi. Pilih indikator lama yang aktif atau tambah indikator baru.");rED();return}b.m={...b.m,kode:t.value,st:t.value?"manual":(ind(P.mp).length?"tidak":"nokisi"),dup:0};rED();return}
+ if(d.mi!=null){const b=P.items[+d.mi];b.teks=t.value.trim();if(statusEditor(b.m)!="terkonfirmasi"){b.m={kode:"",st:"tidak",sk:0,alt:[]};cocok(P,true)}rED();return}
  switch(t.id){
   case"edMp":P.mp=t.value;if(!ED.edit&&!ED.manual){cariTarget(P);P.on=bisa(P.mp)}cocok(P,ED.edit||ED.manual);rED();break;
-  case"edTo":{P.tgt=t.value;const x=D.tes.find(y=>y.id==t.value);if(x){P.nama=x.nama;P.tgl=x.tanggal||P.tgl}else if(D.tes.some(y=>y.mapel==P.mp&&y.nama.toLowerCase()==P.nama.toLowerCase()))P.nama=namaUnik(P.nama,P.mp);cocok(P);rED();break}
-  case"edNm":P.nama=t.value;break;case"edTg":P.tgl=t.value;break;
+  case"edTo":{P.tgt=t.value;const x=D.tes.find(y=>y.id==t.value);if(x){P.nama=x.nama;P.tgl=x.tanggal||P.tgl;const k=kategoriTes(x);P.kategori=k.nilai;P.kategoriDugaan=k.dugaan}else if(D.tes.some(y=>y.mapel==P.mp&&y.nama.toLowerCase()==P.nama.toLowerCase()))P.nama=namaUnik(P.nama,P.mp);cocok(P);rED();break}
+  case"edNm":P.nama=t.value;break;case"edTg":P.tgl=t.value;break;case"edKat":P.kategori=t.value;P.kategoriDugaan=false;rED();break;
   case"edOnly":ED.only=t.checked;rED();break;case"edH":P.cH=t.checked;break;case"edT":P.cT=t.checked;break;
   case"edN":{const n=Math.max(1,Math.min(200,parseInt(t.value)||1));P.items=Array.from({length:n},(_,i)=>P.items[i]||{...itemKosong(i+1),m:{kode:"",st:ind(P.mp).length?"tidak":"nokisi",sk:0,alt:[]}});rED();break}}});
-$("tEd").addEventListener("input",e=>{if(e.target.id=="edNm"&&curP())curP().nama=e.target.value});
+$("tEd").addEventListener("input",e=>{const t=e.target;if(t.id=="edNm"&&curP())curP().nama=t.value;
+ if(t.dataset.cari!=null){const sel=$("tEd").querySelector(`select[data-i="${t.dataset.cari}"]`),q=t.value.trim().toLowerCase();if(!sel)return;
+  [...sel.options].forEach(o=>{o.hidden=!!(q&&o.value&&o.value!==sel.value&&!(o.dataset.teks||o.textContent.toLowerCase()).includes(q))});
+  [...sel.querySelectorAll("optgroup")].forEach(g=>g.hidden=[...g.children].every(o=>o.hidden))}});
 /* ---- menyimpan ---- */
 function simpanED(){
  const sel=ED.pakets.filter(p=>p.on),lewat=[];
  for(const P of sel){if(!P.mp)return alert(`Pilih mapel untuk paket ${P.kode||P.key||P.nama} dulu.`);if(!P.nama.trim())return alert(`Nama tes untuk paket ${P.kode||P.key||""} masih kosong.`)}
  const ok=sel.filter(P=>{if(bisa(P.mp))return true;lewat.push(`${P.nama}: dilewati, akunmu tidak punya izin mengubah ${MP[P.mp]}.`);return false});
  if(!ok.length)return alert(lewat.join("\n"));
- const kos=ok.reduce((a,P)=>a+P.items.filter(b=>!b.m.kode).length,0),cek=ok.reduce((a,P)=>a+P.items.filter(b=>b.m.st=="cek").length,0);
- const perlu=kos?`${kos} nomor belum terhubung ke indikator (nilai tes tetap dihitung)`:(!kos&&cek?`${cek} nomor masih berstatus "Cek" (tebakan aplikasi)`:"");
+ const kos=ok.reduce((a,P)=>a+hitungST(P).belum,0),cek=ok.reduce((a,P)=>a+hitungST(P).perlu,0);
+ const perlu=kos+cek?`${cek} nomor perlu dicek dan ${kos} belum berkode; semuanya tidak masuk analisis indikator (nilai total tetap dihitung)`:"";
  if(perlu&&!simpanED._yakin){simpanED._yakin=1;const b=document.querySelector('[data-a="simpan"]');if(b){b.dataset.asli=b.textContent;b.textContent=perlu+" — klik lagi untuk tetap simpan";setTimeout(()=>{simpanED._yakin=0;const b2=document.querySelector('[data-a="simpan"]');if(b2&&b2.dataset.asli){b2.textContent=b2.dataset.asli;delete b2.dataset.asli}},8000)}return}
  simpanED._yakin=0;
  const done=[];
  for(const P of ok){
-  const N=Math.max(...P.items.map(b=>b.no)),B=Array(N).fill(""),M=Array(N).fill(""),TP=Array(N).fill(""),HS=Array(N).fill("");
-  P.items.forEach(b=>{B[b.no-1]=b.m.kode||"";M[b.no-1]=b.teks||b.kode||"";TP[b.no-1]=Un.tipe(b.tipe);HS[b.no-1]=b.h||""});
+  const N=Math.max(...P.items.map(b=>b.no)),B=Array(N).fill(""),M=Array(N).fill(""),TP=Array(N).fill(""),HS=Array(N).fill(""),MS=Array(N).fill("belum");
+  P.items.forEach(b=>{B[b.no-1]=b.m.kode||"";MS[b.no-1]=statusEditor(b.m);M[b.no-1]=b.teks||b.kode||"";TP[b.no-1]=Un.tipe(b.tipe);HS[b.no-1]=b.h||""});
   let t=P.tgt&&D.tes.find(x=>x.id==P.tgt);
   const nama=t?P.nama.trim():(D.tes.some(x=>x.mapel==P.mp&&x.nama.toLowerCase()==P.nama.trim().toLowerCase())?namaUnik(P.nama.trim(),P.mp):P.nama.trim());
-  const o={nama,mapel:P.mp,tanggal:P.tgl||hariIni(),butir:B,materi:M,tipe:TP,hs:HS};if(P.kode)o.paket=P.kode;if(ED.file)o.sumber=uwBase(ED.file);
+  const o={nama,mapel:P.mp,tanggal:P.tgl||hariIni(),butir:B,mapStatus:MS,kategori:KAT_TES.includes(P.kategori)?P.kategori:"Lainnya",materi:M,tipe:TP,hs:HS};if(P.kode)o.paket=P.kode;if(ED.file)o.sumber=uwBase(ED.file);
   if(t){Object.assign(t,o);const h=D.hasil[t.id]||{};for(const s in h)h[s]=h[s].padEnd(N,"-").slice(0,N)}
   else{t={id:uid(),...o};D.tes.push(t)}
-  const info={nama:t.nama,mp:t.mapel,N,map:B.filter(Boolean).length};
+  const C=hitungStatusTes(t),info={nama:t.nama,mp:t.mapel,N,kon:C.terkonfirmasi,perlu:C.perlu,belum:C.belum};
   if(P.hasil&&P.hasil.rows.length&&P.cH)info.h=terapkanHasil(t,P.hasil.rows,P.cT&&isAdmin());
   done.push(info)}
  sv();ED={done,lewat};rTes();$("tEd").scrollIntoView({behavior:"smooth",block:"start"})}
+/* ---- impor audit indikator CSV: pratinjau + review per tes, tidak pernah menyimpan sendiri ---- */
+let AUDIT=null;
+$("tAuditBtn").onclick=()=>$("tAuditFile").click();
+$("tAuditFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const x=parseCSV(await f.text()),kurang=KOLOM_AUDIT.filter(k=>!x.kolom.includes(k));
+  if(kurang.length)return alert("CSV audit kurang kolom: "+kurang.join(", "));
+  if(!x.rows.length)return alert("CSV audit tidak berisi baris.");
+  AUDIT={file:f.name,grup:validasiAudit(x.rows,D.tes,D.indikator)};rAudit()}
+ catch(err){alert("CSV audit tidak bisa dibaca.")}};
+function rAudit(){const el=$("tAudit");if(!AUDIT){el.innerHTML="";return}
+ el.innerHTML=`<div class="box"><div class="edh"><div><b>Pratinjau audit: ${esc(AUDIT.file)}</b><div class="small muted">Belum ada yang disimpan atau dibuat. Tes dicocokkan hanya lewat kode paket persis. Baris wajib cek/BARU/kode tidak ada harus diperiksa di editor; nilai siswa tidak disentuh.</div></div><button class="s" id="auditTutup">Tutup</button></div>
+ ${AUDIT.grup.map((g,i)=>`<div class="box" style="margin:8px 0 0"><b>${esc(g.paket)}</b> ${g.tes?`→ ${esc(g.tes.nama)} (${esc(g.mapel)}, ${(g.tes.butir||[]).length} butir)`:'<span class="bd r">tes tidak ditemukan</span>'}
+ <div class="sum" style="margin:6px 0"><span class="bd g">${g.ringkas.aman} aman</span><span class="bd y">${g.ringkas.cek} perlu dicek</span><span class="bd y">${g.ringkas.baru} BARU sementara</span><span class="bd y">${g.ringkas.wajib} wajib cek UI</span>${g.ringkas.galat?`<span class="bd r">${g.ringkas.galat} galat</span>`:""}</div>
+ ${g.ringkas.aman?`<label class="ck"><input type="checkbox" id="auditAman-${i}"> Saya sudah memeriksa pratinjau ini: muat ${g.ringkas.aman} baris aman sebagai terkonfirmasi (baris lain tetap perlu dicek/belum)</label>`:""}
+ <div class="bar" style="margin:6px 0 0"><button class="p s" data-audit="${i}" ${g.tes&&bisa(g.mapel)?"":"disabled"}>Muat ke editor review</button>${g.tes&&!bisa(g.mapel)?'<span class="err small">Tidak ada izin mengubah mapel ini.</span>':""}</div>
+ <details style="margin-top:6px"><summary class="small">Rincian ${g.rows.length} baris</summary><div class="wrap scroll"><table><thead><tr><th>No</th><th>Keputusan</th><th>Kode/ID</th><th>Status</th><th>Tuntutan / catatan</th></tr></thead><tbody>
+ ${g.rows.map(r=>`<tr><td>${esc(r.no)}</td><td>${esc(r.keputusan)}${r.wajib?' <span class="bd y">wajib cek</span>':""}</td><td>${esc(r.kode)}</td><td><span class="bd ${r.status=="aman"?"g":r.status=="galat"?"r":"y"}">${r.status}</span></td><td class="small">${esc(r.ringkasan_tuntutan||"")}${r.catatan.length?`<div class="muted">${esc(r.catatan.join("; "))}</div>`:""}${r.masalah.length?`<div class="err">${esc(r.masalah.join("; "))}</div>`:""}</td></tr>`).join("")}
+ </tbody></table></div></details></div>`).join("")}</div>`}
+$("tAudit").onclick=e=>{if(e.target.id=="auditTutup"){AUDIT=null;rAudit();return}
+ const b=e.target.closest("[data-audit]");if(!b||!AUDIT)return;const i=+b.dataset.audit,g=AUDIT.grup[i];if(!g||!g.tes)return;
+ const amanKon=!!($("auditAman-"+i)&&$("auditAman-"+i).checked);bukaTes(g.tes.id);
+ ED.judul="Review audit "+g.paket+": "+g.tes.nama;const P=ED.pakets[0];
+ g.rows.forEach(r=>{if(r.status=="galat")return;const it=P.items[r.no-1];if(!it)return;it.audit=r;
+  if(r.status=="aman")it.m={kode:r.kode,st:amanKon?"manual":"audit",sk:1,alt:[r.kode],dup:0};
+  else if(r.keputusan=="COCOK"&&r.kodeSiap)it.m={kode:r.kode,st:"audit",sk:1,alt:[r.kode],dup:0};
+  else it.m={...it.m,st:it.m.kode?"audit":"tidak",dup:0}});
+ rED();$("tEd").scrollIntoView({behavior:"smooth",block:"start"})};
 /* ---- template soal ---- */
 $("tTemplate").onclick=()=>{const wb=XLSX.utils.book_new(),A=[["No","Tipe","Materi / Indikator","Kode Indikator","Soal"]];
  for(let i=1;i<=30;i++)A.push([i,"","","",""]);const ws=XLSX.utils.aoa_to_sheet(A);ws["!cols"]=[{wch:5},{wch:7},{wch:60},{wch:16},{wch:70}];XLSX.utils.book_append_sheet(wb,ws,"Soal");
@@ -828,7 +979,7 @@ function rHasil(){const k=pilihTes||$("hTes").value;pilihTes="";$("hTes").innerH
 function gHasil(){const t=D.tes.find(x=>x.id==$("hTes").value),S=D.siswa.filter(s=>(s.kelas||"-")==$("hKelas").value).sort(byNama);
  if(!t){$("hInfo").textContent="";$("hGrid").innerHTML='<p class="empty">Belum ada tes. Buat tes dulu di menu Tes &amp; Butir.</p>';return}
  const h=D.hasil[t.id]||{},isi=Object.keys(h).length;
- $("hInfo").innerHTML=`${esc(t.nama)}: ${t.butir.length} butir (${t.butir.filter(Boolean).length} terhubung ke indikator). Nilai sudah terisi untuk ${isi} siswa${isi?`, rata-rata ${pc(rataTes(t))}`:""}.${bisa(t.mapel)?"":` <span class="err">Akunmu hanya bisa melihat tes ${MP[t.mapel]}.</span>`}`;
+ $("hInfo").innerHTML=`${esc(t.nama)}: ${t.butir.length} butir (${hitungStatusTes(t).terkonfirmasi} terkonfirmasi, ${hitungStatusTes(t).perlu} perlu dicek, ${hitungStatusTes(t).belum} belum; nilai total tetap semua butir). Nilai sudah terisi untuk ${isi} siswa${isi?`, rata-rata ${pc(rataTes(t))}`:""}.${bisa(t.mapel)?"":` <span class="err">Akunmu hanya bisa melihat tes ${MP[t.mapel]}.</span>`}`;
  if(!S.length){$("hGrid").innerHTML='<p class="empty">Belum ada siswa di kelas ini. Tambahkan siswa di menu Siswa.</p>';return}
  const M=t.materi||[],ro=bisa(t.mapel)?"":" readonly";
  $("hGrid").innerHTML=`<table><thead><tr><th>Nama</th>${t.butir.map((k,i)=>`<th title="${esc((k||"belum dipetakan")+(M[i]?" · "+M[i]:""))}">${i+1}</th>`).join("")}<th>Benar</th></tr></thead><tbody>`+S.map(s=>{const v=h[s.id]||"";return `<tr><td style="white-space:nowrap">${esc(s.nama)}</td>${t.butir.map((_,i)=>`<td class="c0"><input class="c" maxlength="1" data-s="${s.id}" data-i="${i}" value="${v[i]=="1"||v[i]=="0"?v[i]:""}" aria-label="${esc(s.nama)} nomor ${i+1}"${ro}></td>`).join("")}<td id="b${s.id}">${cnt(v)}</td></tr>`}).join("")+"</tbody></table>"}
@@ -877,26 +1028,25 @@ $("hTemplate").onclick=()=>{const t=D.tes.find(x=>x.id==$("hTes").value);if(!t)r
  XLSX.writeFile(wb,"Template_Nilai_"+t.nama.replace(/[^\w]+/g,"_")+".xlsx")};
 /* ===================== Analisis ===================== */
 let PC=null;const IDXC=new WeakMap();
-function idx(t){let m=IDXC.get(t.butir);if(!m){m=new Map;t.butir.forEach((k,i)=>{if(k){let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}});IDXC.set(t.butir,m)}return m}
+function idx(t){let m=IDXC.get(t.butir);if(!m){m=new Map;t.butir.forEach((k,i)=>{if(k&&statusButir(t,i)=="terkonfirmasi"){let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)}});IDXC.set(t.butir,m)}return m}
 /* nilai tes = % benar dari butir yang terisi 1/0 */
 function nilai(t,sid){const v=(D.hasil[t.id]||{})[sid];if(!v)return null;let b=0,n=0;for(let i=0;i<t.butir.length;i++){const c=v[i];if(c=="1"){b++;n++}else if(c=="0")n++}return n?b/n*100:null}
-/* penguasaan satu indikator: tes terbaru diberi bobot D.cfg.w; data sedikit tetap dihitung tapi ditandai */
-function mast(sid,kode,TS){const P=[];let n=0;
- for(const t of TS){const v=(D.hasil[t.id]||{})[sid];if(!v)continue;const I=idx(t).get(kode);if(!I)continue;let a=0,c=0;for(const i of I){const x=v[i];if(x=="1"){a++;c++}else if(x=="0")c++}if(c){P.push(a/c*100);n+=c}}
- if(!n)return{n:0,p:null,tren:null,lemah:false};const L=P[P.length-1],w=D.cfg.w/100;
- return{n,p:P.length>1?w*L+(1-w)*P.slice(0,-1).reduce((x,y)=>x+y)/(P.length-1):L,tren:P.length>1?L-P[P.length-2]:null,lemah:n<D.cfg.min}}
+/* penguasaan satu indikator: HANYA butir terkonfirmasi; benar/total, jumlah tes, dan riwayat ikut dikembalikan */
+function mast(sid,kode,TS){return mastDari(D.hasil,sid,kode,TS,D.cfg)}
 const avgW=xs=>{const o=xs.filter(x=>x.p!=null),b=o.reduce((a,x)=>a+(+x.i.bobot||1),0);return b?o.reduce((a,x)=>a+x.p*(+x.i.bobot||1),0)/b:null};
 function prof(sid){if(!PC)PC=new Map;if(PC.has(sid))return PC.get(sid);const R={},TA=tesUrut();
  for(const mp of MPK){const TS=TA.filter(t=>t.mapel==mp),I=ind(mp).map(i=>({i,...mast(sid,i.kode,TS)})),N=TS.map(t=>({t,v:nilai(t,sid)})).filter(x=>x.v!=null);
   R[mp]={I,p:avgW(I),cov:I.filter(x=>x.p!=null).length,tot:I.length,nil:N,tren:N.length>1?N[N.length-1].v-N[N.length-2].v:null}}
  PC.set(sid,R);return R}
 const stat=p=>p==null?["Belum diukur","n"]:p>=D.cfg.m?["Menguasai","g"]:p>=D.cfg.b?["Berkembang","y"]:["Perlu pendampingan","r"];
+const KEL={oke:["Sudah oke","g"],latihan:["Perlu latihan","y"],lemah:["Masih lemah","r"],bukti:["Bukti belum cukup","n"]};
 const kes=p=>p==null?["Belum ada data","n"]:p>=D.cfg.siap?["Siap","g"]:p>=D.cfg.hmp?["Hampir siap","y"]:["Perlu pendampingan intensif","r"];
 const pc=p=>p==null?"–":Math.round(p)+"%";
 const avg=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
 const dist=ps=>{const c={g:0,y:0,r:0,n:0};ps.forEach(p=>c[kes(p)[1]]++);return c};
-function saran(x){const s=stat(x.p)[0],t=x.tren;if(x.p==null)return"Masukkan butir indikator ini di tes berikutnya.";
- const pre=x.lemah?"Data masih sedikit; pastikan lagi di tes berikutnya. ":"";
+function saran(x){const s=stat(x.p)[0],t=x.tren;if(x.p==null)return"Belum ada butir terkonfirmasi; masukkan indikator ini di tes berikutnya.";
+ if(kelompokBukti(x,D.cfg)=="bukti")return `Baru ${x.total} butir terkonfirmasi (minimal ${D.cfg.min}); jangan disimpulkan dulu, ukur lagi.`;
+ const pre=x.jmlTes==1?"Baru 1 tes, belum ada tren. ":"";
  if(s=="Perlu pendampingan")return pre+(t!=null&&t<-10?"Skor turun: ajarkan ulang konsep dengan alat peraga/contoh konkret, lalu tes pendek 3-5 soal.":t!=null&&t>10?"Mulai membaik: lanjutkan latihan terarah, soal bertahap dari mudah ke sulit.":"Pendampingan konsep dasar (individual/kelompok kecil), lalu latihan terbimbing dan cek ulang.");
  if(s=="Berkembang")return pre+"Perbanyak latihan soal bervariasi, bahas kesalahan umum, ukur ulang di tes berikutnya.";return pre+"Pertahankan; beri pengayaan soal HOTS atau jadikan tutor sebaya."}
 const bar=p=>`<div class="bar2" role="img" aria-label="${pc(p)}"><i class="${stat(p)[1]}" style="width:${p==null?0:Math.round(p)}%"></i></div>`;
@@ -941,14 +1091,14 @@ let rsz=0;window.addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout
 
 /* ===================== Beranda ===================== */
 function rBeranda(){
- const nI=MPK.map(m=>[m,ind(m).length]),kosI=nI.filter(x=>!x[1]).map(x=>MPS[x[0]]),L=kelasList(),T=D.tes,belum=T.reduce((a,t)=>a+t.butir.filter(k=>!k).length,0),TH=T.filter(t=>Object.keys(D.hasil[t.id]||{}).length),lembar=TH.reduce((a,t)=>a+Object.keys(D.hasil[t.id]).length,0);
+ const nI=MPK.map(m=>[m,ind(m).length]),kosI=nI.filter(x=>!x[1]).map(x=>MPS[x[0]]),L=kelasList(),T=D.tes,belum=T.reduce((a,t)=>{const c=hitungStatusTes(t);return a+c.perlu+c.belum},0),TH=T.filter(t=>Object.keys(D.hasil[t.id]||{}).length),lembar=TH.reduce((a,t)=>a+Object.keys(D.hasil[t.id]).length,0);
  const step=(ok,no,judul,isi,v,tombol)=>`<li class="step ${ok?"done":ok===false?"todo":""}"><span class="ic" aria-hidden="true">${ok?"✓":no}</span><div class="tx"><b>${judul}</b><span class="small muted">${isi}</span></div><button class="s" data-go="${v}">${tombol}</button></li>`;
  let h=`<h3 style="margin-top:4px">Langkah penyiapan</h3><ol class="steps">`+
   step(!kosI.length&&D.indikator.length?true:D.indikator.length?false:null,1,"Kisi-kisi indikator",nI.map(([m,n])=>`${MPS[m]} ${n}`).join(" · ")+" indikator aktif"+(kosI.length?` (belum ada: ${kosI.join(", ")})`:""),"kisi","Buka")+
   step(D.siswa.length?true:null,2,"Daftar siswa",D.siswa.length?`${D.siswa.length} siswa: `+L.map(k=>`${esc(k)} (${D.siswa.filter(s=>(s.kelas||"-")==k).length})`).join(", "):"Belum ada siswa. Bisa juga otomatis dari file data ujian.","siswa","Buka")+
-  step(T.length?(belum?false:true):null,3,"Tes & butir soal",T.length?`${T.length} tes, ${T.reduce((a,t)=>a+t.butir.length,0)} butir`+(belum?`, ${belum} butir belum terhubung ke indikator`:", semua butir terhubung ke indikator"):"Belum ada tes. Unggah file soal atau file data ujian.","tes",T.length?"Buka":"Unggah file")+
+  step(T.length?(belum?false:true):null,3,"Tes & butir soal",T.length?`${T.length} tes, ${T.reduce((a,t)=>a+t.butir.length,0)} butir`+(belum?`, ${belum} butir belum terkonfirmasi (tidak masuk analisis indikator)`:", semua butir terkonfirmasi"):"Belum ada tes. Unggah file soal atau file data ujian.","tes",T.length?"Buka":"Unggah file")+
   step(TH.length?true:null,4,"Nilai siswa",TH.length?`${TH.length} dari ${T.length} tes sudah berisi nilai (${lembar} lembar jawaban)`:"Belum ada nilai. Nilai ikut masuk saat mengunggah file data ujian, atau isi di Input Hasil.","hasil","Buka")+`</ol>`;
- if(!D.siswa.length||!TH.length){h+=`<div class="box guide" style="margin-top:14px"><b>Cara tercepat memulai</b><ol><li>Unggah kisi-kisi tiap mapel di menu <button class="lk" data-go="kisi">Kisi-kisi Indikator</button>.</li><li>Di menu <button class="lk" data-go="tes">Tes &amp; Butir</button>, unggah file data ujian (sheet Soal, Paket, Hasil). Semua paket, siswa, dan nilai masuk sekaligus.</li><li>Periksa nomor yang ditandai <span class="bd y">Cek</span>, lalu simpan. Dasbor langsung terisi.</li></ol></div>`;$("bOut2").innerHTML=h;return}
+ if(!D.siswa.length||!TH.length){h+=`<div class="box guide" style="margin-top:14px"><b>Cara tercepat memulai</b><ol><li>Unggah kisi-kisi tiap mapel di menu <button class="lk" data-go="kisi">Kisi-kisi Indikator</button>.</li><li>Di menu <button class="lk" data-go="tes">Tes &amp; Butir</button>, unggah file data ujian (sheet Soal, Paket, Hasil). Semua paket, siswa, dan nilai masuk sekaligus.</li><li>Periksa nomor <span class="bd y">Perlu dicek</span> dan <span class="bd r">Belum</span>, lalu simpan. Hanya yang terkonfirmasi masuk peta indikator. Dasbor langsung terisi.</li></ol></div>`;$("bOut2").innerHTML=h;return}
  const P=D.siswa.map(s=>({s,r:prof(s.id)}));
  h+=`<h3>Kesiapan TKA saat ini <span class="small muted" style="font-weight:400">(semua siswa; klik kartu untuk melihat dasbor)</span></h3><div class="cards">`+MPK.map(m=>{const a=P.map(x=>x.r[m].p),v=avg(a),k=kes(v),TS=tesUrut().filter(t=>t.mapel==m),lt=TS[TS.length-1];
   return `<button class="card" data-go="dasbor" data-mp="${m}"><div class="lb">${MP[m]}</div><div class="big">${pc(v)}</div><div class="st">${badge(k)} <span class="small muted">${a.filter(p=>p!=null).length}/${P.length} siswa berdata</span></div>${segBar(dist(a))}<div class="small muted" style="margin-top:6px">${TS.length?`${TS.length} tes · terakhir ${tglID(lt.tanggal)}`:"Belum ada tes"}</div></button>`}).join("")+`</div>`;
@@ -961,7 +1111,7 @@ function rBeranda(){
 $("bOut2").addEventListener("click",e=>{const b=e.target.closest("[data-sis]");if(b){$("pSis").dataset.pilih=b.dataset.sis;go("profil");window.scrollTo(0,0)}});
 
 /* ===================== Dasbor Kelas ===================== */
-let dUrut="kes",dHm="materi";
+let dUrut="kes",dHm="materi",dKat="";
 function rDasbor(){kelasOpt($("dKelas"),true);const kl=$("dKelas").value,mp=$("dMapel").value,semua=kl=="*";
  const S=D.siswa.filter(s=>semua||(s.kelas||"-")==kl).sort(byNama),out=$("dOut");
  if(!S.length){out.innerHTML='<p class="empty">Belum ada siswa. Unggah daftar siswa di menu Siswa (atau lewat file data ujian di Tes &amp; Butir).</p>';return}
@@ -978,23 +1128,29 @@ function rDasbor(){kelasOpt($("dKelas"),true);const kl=$("dKelas").value,mp=$("d
   else h+=`<p class="small muted" style="margin:-2px 0 8px">Baru ada 1 tes ${MP[mp]}. Grafik perkembangan muncul setelah tes kedua.</p>`;
   h+=`<div class="wrap"><table><thead><tr><th>Tes</th><th>Tanggal</th><th class="num">Peserta</th>${grp.length>1?grp.map(g=>`<th class="num">${esc(g[0])}</th>`).join(""):""}<th class="num">Rata-rata</th><th class="num">Tertinggi</th><th class="num">Terendah</th><th class="num">Mencapai ≥ ${D.cfg.siap}%</th></tr></thead><tbody>${TS.map((t,j)=>{const a=S.map(s=>nilai(t,s.id)).filter(v=>v!=null);return `<tr><td>${esc(t.nama)}</td><td style="white-space:nowrap">${tglID(t.tanggal)}</td><td class="num">${a.length}</td>${grp.length>1?ser.map(s=>`<td class="num">${pc(s.v[j])}</td>`).join(""):""}<td class="num"><b>${pc(avg(a))}</b></td><td class="num">${a.length?pc(Math.max(...a)):"–"}</td><td class="num">${a.length?pc(Math.min(...a)):"–"}</td><td class="num">${a.filter(v=>v>=D.cfg.siap).length}</td></tr>`}).join("")}</tbody></table></div>`}
  /* daftar siswa */
- const TV=TS.slice(-6),L=P.map(({s,r})=>{const R=r[mp],lw=R.I.filter(x=>x.p!=null&&x.p<D.cfg.b).sort((a,b)=>a.p-b.p);return{s,R,lw}});
+ const TV=TS.slice(-6),L=P.map(({s,r})=>{const R=r[mp],lw=R.I.filter(x=>kelompokBukti(x,D.cfg)=="lemah").sort((a,b)=>a.p-b.p||b.total-a.total);return{s,R,lw}});
  L.sort(dUrut=="nama"?(a,b)=>byNama(a.s,b.s):(a,b)=>(a.R.p==null?999:a.R.p)-(b.R.p==null?999:b.R.p)||byNama(a.s,b.s));
  h+=`<h3>Daftar siswa · ${MP[mp]}</h3><div class="bar noprint" style="margin-bottom:8px"><label style="margin:0">Urutkan</label><select id="dUrut" style="width:auto"><option value="kes" ${dUrut=="kes"?"selected":""}>Kesiapan terendah dulu</option><option value="nama" ${dUrut=="nama"?"selected":""}>Kelas & absen</option></select></div>
  <div class="wrap"><table><thead><tr><th>Nama</th>${semua?"<th>Kelas</th>":""}<th>Kesiapan</th><th class="num">Cakupan</th>${TV.map((t,j)=>`<th class="num" style="white-space:nowrap" title="${esc(t.nama)}">${esc(cut(labelTes(TV)[j],16))}<br><span style="text-transform:none">${tglPendek(t.tanggal)}</span></th>`).join("")}<th>Tren</th><th>Indikator terlemah</th></tr></thead><tbody>${L.map(({s,R,lw})=>{const k=kes(R.p);return `<tr><td><button class="lk" data-sis="${s.id}">${esc(s.nama)}</button></td>${semua?`<td>${esc(s.kelas||"-")}</td>`:""}<td style="white-space:nowrap"><b>${pc(R.p)}</b> ${badgeS(R.p)}</td><td class="num" title="indikator yang sudah diukur">${R.cov}/${R.tot}</td>${TV.map(t=>{const v=nilai(t,s.id);return `<td class="num">${pc(v)}</td>`}).join("")}<td style="white-space:nowrap">${trn(R.tren)}</td><td class="small">${lw.length?`<b>${lw.length}</b> lemah: `+lw.slice(0,3).map(x=>`<span title="${esc(x.i.kode+" · "+x.i.deskripsi+" ("+pc(x.p)+")")}">${esc(x.i.kode)}</span>`).join(", ")+(lw.length>3?", …":""):"–"}</td></tr>`}).join("")}</tbody></table></div>`;
+  /* ringkasan indikator kelas: agregat jawaban terkonfirmasi, filter kategori hanya untuk bagian ini */
+  if(I.length&&TS.length){const TK=dKat?TS.filter(t=>kategoriTes(t).nilai===dKat):TS,
+   A=agregatIndikatorKelas(I,S,D.hasil,TK).filter(x=>x.total>0).sort((a,b)=>a.p-b.p||b.total-a.total),
+   tabel=(judul,xs)=>`<div><b>${judul}</b>${xs.length?`<div class="wrap" style="margin-top:6px"><table><thead><tr><th>Indikator</th><th class="num">Agregat</th><th class="num">Benar/total jawaban</th><th class="num">Butir</th><th class="num">Siswa</th><th class="num">Tes</th></tr></thead><tbody>${xs.map(x=>`<tr><td><b>${esc(x.i.kode)}</b> <span class="small muted">${esc(x.i.materi)}</span><br><span class="small">${esc(x.i.deskripsi)}</span></td><td class="num"><b>${pc(x.p)}</b></td><td class="num">${x.benar}/${x.total}</td><td class="num">${x.butir}</td><td class="num">${x.siswa}</td><td class="num">${x.tes}</td></tr>`).join("")}</tbody></table></div>`:'<p class="sub">Belum ada data terkonfirmasi.</p>'}</div>`;
+   h+=`<h3>Indikator terlemah &amp; terkuat kelas</h3><div class="bar noprint"><label style="margin:0" for="dKat">Kategori tes (bagian ini saja)</label><select id="dKat" style="width:auto"><option value="">Semua kategori</option>${KAT_TES.map(k=>`<option ${k==dKat?"selected":""}>${k}</option>`).join("")}</select><span class="small muted">${TK.length} tes${TK.some(t=>kategoriTes(t).dugaan)?" (termasuk kategori dugaan data lama)":""} · hanya butir terkonfirmasi · agregat = semua jawaban benar/total, tanpa bobot tes terbaru${A.length&&A.length<10?" · indikator berdata sedikit, kedua daftar bisa tumpang tindih":""}</span></div>`;
+   h+=A.length?`<div class="two">${tabel("Terlemah",A.slice(0,5))}${tabel("Terkuat",A.slice(-5).reverse())}</div>`:'<p class="sub">Belum ada butir terkonfirmasi bernilai pada pilihan ini. Periksa pemetaan di Tes &amp; Butir dulu.</p>'}
  /* peta penguasaan */
  if(I.length&&TS.length){const G=[];if(dHm=="materi"){const M=new Map;I.forEach(i=>{if(!M.has(i.materi))M.set(i.materi,[]);M.get(i.materi).push(i.kode)});M.forEach((ks,mt)=>G.push({lab:mt,title:mt,ks}))}else I.forEach(i=>G.push({lab:i.kode,title:i.kode+" · "+i.deskripsi,ks:[i.kode]}));
   h+=`<h3>Peta penguasaan ${MP[mp]}</h3><div class="bar noprint" style="margin-bottom:8px"><button class="chip ${dHm=="materi"?"on":""}" data-hm="materi">Per materi (${new Set(I.map(i=>i.materi)).size})</button><button class="chip ${dHm=="ind"?"on":""}" data-hm="ind">Per indikator (${I.length})</button><span class="small muted">Angka = % penguasaan. Hijau ≥ ${D.cfg.m}, kuning ≥ ${D.cfg.b}, merah di bawahnya. Miring = data masih sedikit.</span></div>
   <div class="wrap"><table class="hm"><thead><tr><th>Siswa</th>${G.map(g=>`<th title="${esc(g.title)}">${esc(cut(g.lab,dHm=="materi"?16:12))}</th>`).join("")}</tr></thead><tbody>${P.map(({s,r})=>`<tr><td style="white-space:nowrap">${esc(s.nama)}</td>${G.map(g=>{const xs=r[mp].I.filter(x=>g.ks.includes(x.i.kode)),p=avgW(xs),lw=xs.some(x=>x.lemah&&x.p!=null);return `<td class="${stat(p)[1]}${lw?" lw":""}" title="${esc(g.title)}: ${pc(p)}${lw?" (data sedikit)":""}">${p==null?"·":Math.round(p)}</td>`}).join("")}</tr>`).join("")}
   <tr><td><b>Rata-rata kelas</b></td>${G.map(g=>{const p=avg(P.map(({r})=>avgW(r[mp].I.filter(x=>g.ks.includes(x.i.kode)))));return `<td class="${stat(p)[1]}"><b>${p==null?"·":Math.round(p)}</b></td>`}).join("")}</tr></tbody></table></div>`;
   /* indikator yang perlu perhatian */
-  const Wk=I.map((i,j)=>{const xs=P.map(o=>({s:o.s,x:o.r[mp].I[j]})).filter(o=>o.x.p!=null);return{i,n:xs.length,lm:xs.filter(o=>o.x.p<D.cfg.b),p:avg(xs.map(o=>o.x.p))}}).filter(w=>w.lm.length).sort((a,b)=>b.lm.length/b.n-a.lm.length/a.n||a.p-b.p).slice(0,10);
-  h+=`<h3>Indikator yang perlu perhatian kelas</h3>`+(Wk.length?`<div class="wrap"><table><thead><tr><th>Indikator</th><th class="num">Rata-rata</th><th>Siswa lemah</th><th>Tindak lanjut</th></tr></thead><tbody>`+Wk.map(w=>{const pr=w.lm.length/w.n*100;return `<tr><td><b>${esc(w.i.kode)}</b> <span class="small muted">${esc(w.i.materi)}</span><br>${esc(w.i.deskripsi)}</td><td class="num">${pc(w.p)}</td><td style="white-space:nowrap">${w.lm.length} dari ${w.n} (${Math.round(pr)}%)</td><td>${pr>=50?`<b>Remedial klasikal</b>${w.n>w.lm.length?`<br><span class="small">Sudah menguasai (bisa jadi tutor sebaya): ${esc(P.filter(o=>{const x=o.r[mp].I.find(z=>z.i.kode==w.i.kode);return x&&x.p!=null&&x.p>=D.cfg.b}).map(o=>o.s.nama).join(", "))}</span>`:""}`:`<b>Pendampingan kelompok kecil</b><br><span class="small">${w.lm.map(o=>esc(o.s.nama)).join(", ")}</span>`}</td></tr>`}).join("")+"</tbody></table></div>":'<p class="sub">Belum ada indikator lemah.</p>')}
+  const Wk=I.map((i,j)=>{const xs=P.map(o=>({s:o.s,x:o.r[mp].I[j]})).filter(o=>kelompokBukti(o.x,D.cfg)!="bukti");return{i,n:xs.length,lm:xs.filter(o=>kelompokBukti(o.x,D.cfg)=="lemah"),p:avg(xs.map(o=>o.x.p))}}).filter(w=>w.lm.length).sort((a,b)=>b.lm.length/b.n-a.lm.length/a.n||a.p-b.p).slice(0,10);
+  h+=`<h3>Indikator yang perlu perhatian kelas</h3>`+(Wk.length?`<div class="wrap"><table><thead><tr><th>Indikator</th><th class="num">Rata-rata</th><th>Siswa lemah</th><th>Tindak lanjut</th></tr></thead><tbody>`+Wk.map(w=>{const pr=w.lm.length/w.n*100;return `<tr><td><b>${esc(w.i.kode)}</b> <span class="small muted">${esc(w.i.materi)}</span><br>${esc(w.i.deskripsi)}</td><td class="num">${pc(w.p)}</td><td style="white-space:nowrap">${w.lm.length} dari ${w.n} (${Math.round(pr)}%)</td><td>${pr>=50?`<b>Remedial klasikal</b>${w.n>w.lm.length?`<br><span class="small">Sudah menguasai (bisa jadi tutor sebaya): ${esc(P.filter(o=>{const x=o.r[mp].I.find(z=>z.i.kode==w.i.kode);return x&&kelompokBukti(x,D.cfg)=="oke"}).map(o=>o.s.nama).join(", "))}</span>`:""}`:`<b>Pendampingan kelompok kecil</b><br><span class="small">${w.lm.map(o=>esc(o.s.nama)).join(", ")}</span>`}</td></tr>`}).join("")+"</tbody></table></div>":'<p class="sub">Belum ada indikator lemah.</p>')}
  out.innerHTML=h}
 $("dKelas").onchange=$("dMapel").onchange=()=>{PC=null;rDasbor()};
 $("dOut").addEventListener("click",e=>{const t=e.target,c=t.closest("[data-dmp]"),hm=t.closest("[data-hm]"),si=t.closest("[data-sis]");
  if(c){$("dMapel").value=c.dataset.dmp;rDasbor()}if(hm){dHm=hm.dataset.hm;rDasbor()}if(si){$("pSis").dataset.pilih=si.dataset.sis;go("profil");window.scrollTo(0,0)}});
-$("dOut").addEventListener("change",e=>{if(e.target.id=="dUrut"){dUrut=e.target.value;rDasbor()}});
+$("dOut").addEventListener("change",e=>{if(e.target.id=="dUrut"){dUrut=e.target.value;rDasbor()}if(e.target.id=="dKat"){dKat=e.target.value;rDasbor()}});
 
 /* ===================== Profil Siswa ===================== */
 function rProfil(){const sel=$("pSis"),k=sel.dataset.pilih||sel.value;sel.dataset.pilih="";
@@ -1009,10 +1165,17 @@ function rProfil(){const sel=$("pSis"),k=sel.dataset.pilih||sel.value;sel.datase
  else{MPK.forEach(m=>{const N=r[m].nil;if(N.length<2)return;const TS=N.map(x=>x.t);const LB=labelTes(TS);h+=`<div class="small muted" style="margin:8px 0 4px">${MP[m]}</div>`+lineChart(TS.map((t,j)=>({lab:LB[j],sub:tglPendek(t.tanggal),full:`${t.nama} · ${tglID(t.tanggal)}`})),[{name:s.nama,col:"var(--s1)",v:N.map(x=>x.v)},{name:"Rata-rata kelas "+(s.kelas||""),col:"var(--mu)",v:TS.map(t=>avg(kl.map(z=>nilai(t,z.id)))),noLabel:1}],{w:W-26,h:180,thr:D.cfg.siap,label:`Nilai ${s.nama} di ${MP[m]} dibandingkan rata-rata kelas`})});
   h+=`<div class="wrap"><table><thead><tr><th>Tes</th><th>Mapel</th><th>Tanggal</th><th class="num">Benar</th><th class="num">Nilai</th><th class="num">Rata-rata kelas</th><th class="num">Selisih</th></tr></thead><tbody>${RW.map(({m,t,v})=>{const a=avg(kl.map(z=>nilai(t,z.id))),hv=(D.hasil[t.id]||{})[s.id]||"",d=a==null?null:v-a;return `<tr><td>${esc(t.nama)}</td><td><span class="tag">${m}</span></td><td style="white-space:nowrap">${tglID(t.tanggal)}</td><td class="num">${cnt(hv)}</td><td class="num"><b>${pc(v)}</b></td><td class="num">${pc(a)}</td><td class="num">${d==null?"–":(d>0?"+":"")+Math.round(d)}</td></tr>`}).join("")}</tbody></table></div>`}
  for(const m of MPK){const R=r[m];if(!R.I.length||!R.nil.length)continue;const M={};R.I.forEach(x=>(M[x.i.materi]=M[x.i.materi]||[]).push(x));
-  const ok=R.I.filter(x=>x.p!=null),baik=ok.filter(x=>x.p>=D.cfg.m),lemah=ok.filter(x=>x.p<D.cfg.b).sort((a,b)=>a.p-b.p);
-  const li=xs=>xs.length?`<ul style="margin:4px 0 0;padding-left:18px">${xs.slice(0,6).map(x=>`<li><b>${esc(x.i.kode)}</b> ${esc(cut(x.i.deskripsi,110))} (${pc(x.p)})</li>`).join("")}${xs.length>6?`<li class="muted">...dan ${xs.length-6} lainnya</li>`:""}</ul>`:" –";
-  h+=`<h3>${MP[m]}: rincian per indikator</h3><div class="two" style="margin-bottom:12px"><div class="box" style="margin:0"><b>Sudah baik (≥ ${D.cfg.m}%)</b>${li(baik)}</div><div class="box" style="margin:0"><b>Masih lemah (&lt; ${D.cfg.b}%)</b>${li(lemah)}</div></div>
-  <details class="rinci"><summary>Lihat rincian ${R.I.length} indikator, status, dan saran tindak lanjut</summary><div class="wrap"><table><thead><tr><th>Materi / indikator</th><th class="num">Penguasaan</th><th></th><th>Status</th><th>Tren</th><th>Saran tindak lanjut</th></tr></thead><tbody>`+Object.entries(M).map(([mt,xs])=>{const a=avgW(xs);return `<tr><td colspan="2"><b>${esc(mt)}</b> ${pc(a)}</td><td colspan="4">${bar(a)}</td></tr>`+xs.map(x=>`<tr><td><b>${esc(x.i.kode)}</b> ${esc(x.i.deskripsi)}</td><td class="num">${pc(x.p)}${x.lemah?`<div class="small muted">${x.n} butir</div>`:""}</td><td>${bar(x.p)}</td><td>${badge(stat(x.p))}</td><td style="white-space:nowrap">${trn(x.tren,10)}</td><td class="small">${saran(x)}</td></tr>`).join("")}).join("")+"</tbody></table></div></details>"}
+   const G={oke:[],latihan:[],lemah:[],bukti:[]};R.I.forEach(x=>G[kelompokBukti(x,D.cfg)].push(x));
+   G.oke.sort((a,b)=>b.p-a.p||b.total-a.total);G.latihan.sort((a,b)=>a.p-b.p||b.total-a.total);G.lemah.sort((a,b)=>a.p-b.p||b.total-a.total);
+   const buktiAda=G.bukti.filter(x=>x.total>0),belumDiukur=G.bukti.length-buktiAda.length,PR=prioritasLatihan(R.I,D.cfg);
+   const buktiTxt=x=>`${x.benar}/${x.total} butir terkonfirmasi · ${x.jmlTes} tes${x.jmlTes==1?" (baru 1 tes)":""}`;
+   const li=(xs,ks)=>xs.length?`<ul style="margin:4px 0 0;padding-left:18px">${xs.slice(0,ks||8).map(x=>`<li><b>${esc(x.i.kode)}</b> ${esc(cut(x.i.deskripsi,110))} <span class="small muted">(${pc(x.p)}; ${buktiTxt(x)})</span></li>`).join("")}${xs.length>(ks||8)?`<li class="muted">...dan ${xs.length-(ks||8)} lainnya di rincian</li>`:""}</ul>`:'<p class="sub" style="margin:4px 0 0">Tidak ada.</p>';
+   const blm=tesUrut().filter(t=>t.mapel==m).reduce((a,t)=>{const c=hitungStatusTes(t);return a+c.perlu+c.belum},0);
+   h+=`<h3>${MP[m]}: peta indikator</h3><p class="small muted" style="margin:-2px 0 8px">Hanya butir terkonfirmasi. Sudah oke ≥ ${D.cfg.m}%, perlu latihan ${D.cfg.b}–&lt;${D.cfg.m}%, masih lemah &lt; ${D.cfg.b}%; semuanya butuh minimal ${D.cfg.min} butir. Satu tes dengan butir cukup boleh dikelompokkan, tetapi belum punya tren.${blm?` <span class="err">${blm} butir tes ${MPS[m]} belum terkonfirmasi dan tidak masuk peta ini.</span>`:""}</p>
+   ${PR.length?`<div class="box" style="margin:0 0 12px"><b>Prioritas latihan</b> <span class="small muted">(paling lemah dulu; bila sama, bukti terbanyak dulu)</span>${li(PR,5)}</div>`:""}
+   <div class="two" style="margin-bottom:12px"><div class="box" style="margin:0"><b>Sudah oke (${G.oke.length})</b>${li(G.oke)}</div><div class="box" style="margin:0"><b>Perlu latihan (${G.latihan.length})</b>${li(G.latihan)}</div>
+   <div class="box" style="margin:0"><b>Masih lemah (${G.lemah.length})</b>${li(G.lemah)}</div><div class="box" style="margin:0"><b>Bukti belum cukup (${buktiAda.length})</b>${li(buktiAda)}${belumDiukur?`<p class="small muted">${belumDiukur} indikator lain belum punya butir terkonfirmasi bernilai.</p>`:""}</div></div>
+   <details class="rinci"><summary>Lihat rincian ${R.I.length} indikator, status, dan saran tindak lanjut</summary><div class="wrap"><table><thead><tr><th>Materi / indikator</th><th class="num">Penguasaan</th><th></th><th>Status</th><th>Bukti &amp; riwayat per tes</th><th>Tren</th><th>Saran tindak lanjut</th></tr></thead><tbody>`+Object.entries(M).map(([mt,xs])=>{const a=avgW(xs);return `<tr><td colspan="2"><b>${esc(mt)}</b> ${pc(a)}</td><td colspan="5">${bar(a)}</td></tr>`+xs.map(x=>`<tr><td><b>${esc(x.i.kode)}</b> ${esc(x.i.deskripsi)}</td><td class="num">${pc(x.p)}</td><td>${bar(x.p)}</td><td>${badge(KEL[kelompokBukti(x,D.cfg)])}</td><td class="small">${x.total?`<b>${buktiTxt(x)}</b><br>`+x.riwayat.map(y=>`${esc(y.nama)} (${esc(y.kategori)}${y.tanggal?", "+tglPendek(y.tanggal):""}): ${y.benar}/${y.total} (${pc(y.p)})`).join("<br>"):"–"}</td><td style="white-space:nowrap">${x.jmlTes>1?trn(x.tren,10):"–"}</td><td class="small">${saran(x)}</td></tr>`).join("")}).join("")+"</tbody></table></div></details>"}
  out.innerHTML=h}
 $("pSis").onchange=rProfil;
 /* saat mencetak, buka semua rincian; kembalikan setelahnya */
@@ -1030,12 +1193,7 @@ $("aSimpan").onclick=async()=>{const e=$("aEmail").value.trim().toLowerCase();if
 $("aTb").onclick=e=>{const x=e.target.dataset.x;if(x&&confirm("Hapus akses "+x+"?"))cloud.del(x)};
 
 /* ===================== Orang Tua ===================== */
-function ringkasOrtu(s){const P=prof(s.id),out={nama:s.nama,kelas:s.kelas||"",nisn:String(s.nisn),tgl:hariIni(),mapel:{}};
- for(const mp of MPK){const R=P[mp],rk=avg(D.siswa.filter(x=>x.kelas==s.kelas).map(x=>prof(x.id)[mp].p)),dedup=a=>[...new Set(a)];
-  const perlu=dedup(R.I.filter(x=>x.p!=null&&stat(x.p)[0]!="Menguasai").sort((a,b)=>a.p-b.p).map(x=>x.i.materi)).slice(0,5);
-  const kuat=dedup(R.I.filter(x=>x.p!=null&&stat(x.p)[0]=="Menguasai").sort((a,b)=>b.p-a.p).map(x=>x.i.materi)).slice(0,3);
-  out.mapel[mp]={label:MP[mp].replace(/^(TKA|TKAD) /,""),pct:R.p==null?null:Math.round(R.p),kesiapan:kes(R.p)[0],rataKelas:rk==null?null:Math.round(rk),tes:R.nil.map(x=>({nama:x.t.nama,tgl:x.t.tanggal||"",nilai:Math.round(x.v)})),perlu,kuat}}
- return out}
+function ringkasOrtu(s){return buatRingkasOrtu(s,prof(s.id),MPK,MP,D.cfg,hariIni())}
 function rOrtu(){const list=[...D.siswa].sort((a,b)=>(a.kelas||"").localeCompare(b.kelas||"")||a.nama.localeCompare(b.nama));
  $("oTb").innerHTML=list.map(s=>{const ada=s.nisn&&String(s.nisn).length>=5;return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas||"-")}</td><td>${ada?esc(s.nisn):'<span class="bd r">belum ada</span>'}</td><td>${ada?`<input type="password" id="oPw-${esc(s.id)}" placeholder="min. 6 karakter" style="min-width:140px">`:""}</td><td>${ada?`<button class="s" data-oakun="${esc(s.id)}">Buat akun</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="5" class="empty">Belum ada siswa.</td></tr>`}
 $("oTerbit").onclick=async()=>{const list=D.siswa.filter(s=>s.nisn&&String(s.nisn).length>=5),tanpa=D.siswa.length-list.length;
@@ -1059,7 +1217,7 @@ let RAW={},LAST={},role=null,unsubs=[],timer=null,pend=false;
 const R=(id)=>doc(db,...id.split("/")),setSt=t=>{const e=$("st");if(e)e.textContent=t};
 const redraw=()=>muatUlang();
 /* kolom tambahan di dokumen tes (materi per nomor, tipe, sidik soal, kode paket). Bila aturan Firestore lama menolaknya, tes disimpan tanpa kolom ini */
-const EXTRA=["materi","tipe","hs","paket","sumber"];let polos=false;
+const EXTRA=["materi","tipe","hs","paket","sumber","kategori","mapStatus"];let polos=false;
 const isiTes=t=>{if(!polos)return t;const o={...t};EXTRA.forEach(k=>delete o[k]);return o};
 function docs(){const o={};o["data/siswa"]={list:D.siswa};o["data/cfg"]={v:D.cfg};MPK.forEach(m=>o["data/ind_"+m]={list:D.indikator.filter(i=>i.mapel==m)});
  D.tes.forEach(t=>{o["tes/"+t.id]=isiTes(t)});for(const t in D.hasil){const x=D.tes.find(y=>y.id==t);if(x)o["hasil/"+t]={mapel:x.mapel,data:D.hasil[t]}}return o}
@@ -1078,7 +1236,7 @@ async function flush(){timer=null;const W=beda();
   try{await tulis(W);setSt("Tersimpan")}
   catch(e){
    if(e&&e.code=="permission-denied"&&!polos&&W.some(([id,v])=>v&&id.startsWith("tes/")&&EXTRA.some(k=>k in v))){
-    polos=true;console.warn("Aturan Firestore menolak kolom tambahan tes; tes disimpan tanpa materi per nomor.");
+    polos=true;console.warn("Aturan Firestore menolak kolom tambahan tes; tes disimpan TANPA materi per nomor, kategori, dan status pemetaan (semua kode akan kembali perlu dicek). Perbarui aturan Firestore.");
     try{await tulis(beda());setSt("Tersimpan")}catch(e2){alert("Gagal menyimpan ("+e2.code+"). Perubahan dibatalkan.");rebuild();redraw();setSt("Gagal")}}
    else{alert("Gagal menyimpan ("+(e&&e.code)+"). Perubahan dibatalkan.");rebuild();redraw();setSt("Gagal")}}}
  if(pend&&!timer){pend=false;rebuild();redraw()}}
